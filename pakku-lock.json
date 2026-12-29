@@ -1,5 +1,368 @@
 {
-  "lockfile_version": 1,
-  "lock": true,
-  "lastModified": "0"
+    "target": "modrinth",
+    "mc_versions": [
+        "1.20.1"
+    ],
+    "loaders": {
+        "forge": "47.4.32"
+    },
+    "projects": [
+        {
+            "pakku_id": "1ZdFc8mSagfKhNU6",
+            "type": "MOD",
+            "side": "BOTH",
+            "slug": {
+                "modrinth": "architectury-api"
+            },
+            "name": {
+                "modrinth": "Architectury API"
+            },
+            "id": {
+                "modrinth": "lhGA9TYQ"
+            },
+            "files": [
+                {
+                    "type": "modrinth",
+                    "file_name": "architectury-9.2.14-forge.jar",
+                    "mc_versions": [
+                        "1.20",
+                        "1.20.1"
+                    ],
+                    "loaders": [
+                        "forge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/lhGA9TYQ/versions/1MKTLiiG/architectury-9.2.14-forge.jar",
+                    "id": "1MKTLiiG",
+                    "parent_id": "lhGA9TYQ",
+                    "hashes": {
+                        "sha512": "cf67f2050cafa00f0bee42e6d7bef77fdb808ac4f71742f7b4d6d5c1e6ffb49561a5a252f332d2b78a9767bdb5faa284611790dba303fbdc736ae36d794f61c7",
+                        "sha1": "a52918a500ff421180a1cbd1a0cabee712134ec4"
+                    },
+                    "required_dependencies": [],
+                    "size": 580602,
+                    "date_published": "2024-02-26T13:19:00.816154Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "mmWnm46FcGSrpcmb",
+            "pakku_links": [
+                "bWAR0JI0xQaVbQZv",
+                "dAvwVtwomaadIZ8X"
+            ],
+            "type": "MOD",
+            "side": "BOTH",
+            "slug": {
+                "modrinth": "botania"
+            },
+            "name": {
+                "modrinth": "Botania"
+            },
+            "id": {
+                "modrinth": "pfjLUfGv"
+            },
+            "files": [
+                {
+                    "type": "modrinth",
+                    "file_name": "Botania-1.20.1-457-FORGE.jar",
+                    "mc_versions": [
+                        "1.20.1"
+                    ],
+                    "loaders": [
+                        "forge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/pfjLUfGv/versions/LzFW92ei/Botania-1.20.1-457-FORGE.jar",
+                    "id": "LzFW92ei",
+                    "parent_id": "pfjLUfGv",
+                    "hashes": {
+                        "sha512": "cf65c550bde01a73291b5b532e7436b77fb30a68c1b726c59418851c221592d0966f612c781d84c034c407678b31be9d77e309adb233b8fb99ddaf3d15de4b06",
+                        "sha1": "5a801fb73ea1d3f0ca360040a8d6f23a51d7a074"
+                    },
+                    "required_dependencies": [
+                        "nU0bVIaL",
+                        "vvuO3ImH"
+                    ],
+                    "size": 12227976,
+                    "date_published": "2026-12-24T13:02:38.585175Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "dAvwVtwomaadIZ8X",
+            "type": "MOD",
+            "side": "BOTH",
+            "slug": {
+                "modrinth": "curios"
+            },
+            "name": {
+                "modrinth": "Curios API"
+            },
+            "id": {
+                "modrinth": "vvuO3ImH"
+            },
+            "files": [
+                {
+                    "type": "modrinth",
+                    "file_name": "curios-forge-5.14.1+1.20.1.jar",
+                    "mc_versions": [
+                        "1.20",
+                        "1.20.1"
+                    ],
+                    "loaders": [
+                        "forge",
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/vvuO3ImH/versions/IPQlZkz1/curios-forge-5.14.1+1.20.1.jar",
+                    "id": "IPQlZkz1",
+                    "parent_id": "vvuO3ImH",
+                    "hashes": {
+                        "sha512": "1373f95fd111c977db2f6adcef8e4eb486a2d926a3e17374692dee4ac3d65857de6446c16922b531aa5ace2c23c666a7fcc28c720b2917c1e04808d15648ba87",
+                        "sha1": "452175b95ad3db6ff58bb8968f6bf7a9d1e0f480"
+                    },
+                    "required_dependencies": [],
+                    "size": 398066,
+                    "date_published": "2025-04-13T13:09:28.168539Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "eGnuyJSvrZjnTuGT",
+            "pakku_links": [
+                "3KwmPXHXlqjHsyKu"
+            ],
+            "type": "MOD",
+            "side": "BOTH",
+            "slug": {
+                "modrinth": "jei"
+            },
+            "name": {
+                "modrinth": "Just Enough Items (JEI)"
+            },
+            "id": {
+                "modrinth": "u6dRKJwZ"
+            },
+            "files": [
+                {
+                    "type": "modrinth",
+                    "file_name": "jei-1.20.1-forge-15.75.0.244.jar",
+                    "mc_versions": [
+                        "1.20.1"
+                    ],
+                    "loaders": [
+                        "forge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/u6dRKJwZ/versions/8v3RFqan/jei-1.20.1-forge-15.75.0.244.jar",
+                    "id": "8v3RFqan",
+                    "parent_id": "u6dRKJwZ",
+                    "hashes": {
+                        "sha512": "dcb04b804b8bda623708f7740714ddec55d5e6bc5a657f79268c2880216f4cf2911141f61d998bb78ca5d121646a9fb5c122c686f64f2a1084ed751c3bf33910",
+                        "sha1": "b937806f542099faf1b8df9b88ab425158a55183"
+                    },
+                    "required_dependencies": [
+                        "7tEfOcA7"
+                    ],
+                    "size": 6629966,
+                    "date_published": "2026-11-29T03:04:25.740044Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "3qWwGouzQjLvaOgH",
+            "pakku_links": [
+                "Jh17y0FSMsuDYRMb",
+                "1ZdFc8mSagfKhNU6"
+            ],
+            "type": "MOD",
+            "side": "BOTH",
+            "slug": {
+                "modrinth": "kubejs"
+            },
+            "name": {
+                "modrinth": "KubeJS"
+            },
+            "id": {
+                "modrinth": "umyGl7zF"
+            },
+            "files": [
+                {
+                    "type": "modrinth",
+                    "file_name": "kubejs-forge-2001.6.5-build.26.jar",
+                    "mc_versions": [
+                        "1.20.1"
+                    ],
+                    "loaders": [
+                        "forge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/umyGl7zF/versions/hVR2xUSr/kubejs-forge-2001.6.5-build.26.jar",
+                    "id": "hVR2xUSr",
+                    "parent_id": "umyGl7zF",
+                    "hashes": {
+                        "sha512": "71ef9e5eb5f3bead86b635b42ad305d075c6487e631217b281d938193dcdc5fe0ff6bae8c86dd4e069726223a66e8690c0610f736c5a62910f60fd80edd575c1",
+                        "sha1": "8b0cc9797d4ed00fd2d1002d58960af8b32012ae"
+                    },
+                    "required_dependencies": [
+                        "sk9knFPE",
+                        "lhGA9TYQ"
+                    ],
+                    "size": 1658792,
+                    "date_published": "2026-05-01T10:43:18.671562Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "r5vTmsEfxKQZiy9D",
+            "type": "MOD",
+            "side": "BOTH",
+            "slug": {
+                "modrinth": "mekanism"
+            },
+            "name": {
+                "modrinth": "Mekanism"
+            },
+            "id": {
+                "modrinth": "Ce6I4WUE"
+            },
+            "files": [
+                {
+                    "type": "modrinth",
+                    "file_name": "Mekanism-1.20.1-10.4.16.80.jar",
+                    "mc_versions": [
+                        "1.20.1"
+                    ],
+                    "loaders": [
+                        "forge",
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/Ce6I4WUE/versions/uxe1WQp4/Mekanism-1.20.1-10.4.16.80.jar",
+                    "id": "uxe1WQp4",
+                    "parent_id": "Ce6I4WUE",
+                    "hashes": {
+                        "sha512": "a838bb3fa5550ba3589a81005fde2ca04b5d33417ae65a8060bbc46ba948dec2d16ab0871a55e73e0ca39651b33814eb508b5b85d337e6ed8874b79383f3e6f0",
+                        "sha1": "b7f12ae710888b01746507a0aa8cb375f5897158"
+                    },
+                    "required_dependencies": [],
+                    "size": 12558456,
+                    "date_published": "2025-05-21T13:09:52.248827Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "3KwmPXHXlqjHsyKu",
+            "type": "MOD",
+            "side": "BOTH",
+            "slug": {
+                "modrinth": "mezzconfig"
+            },
+            "name": {
+                "modrinth": "MezzConfig"
+            },
+            "id": {
+                "modrinth": "7tEfOcA7"
+            },
+            "files": [
+                {
+                    "type": "modrinth",
+                    "file_name": "mezz_config-1.20.1-forge-0.7.6.jar",
+                    "mc_versions": [
+                        "1.20.1"
+                    ],
+                    "loaders": [
+                        "forge"
+                    ],
+                    "release_type": "beta",
+                    "url": "https://cdn.modrinth.com/data/7tEfOcA7/versions/Jwr2EwNV/mezz_config-1.20.1-forge-0.7.6.jar",
+                    "id": "Jwr2EwNV",
+                    "parent_id": "7tEfOcA7",
+                    "hashes": {
+                        "sha512": "332d2fc549a7a67bfa7a358f755e815fe9e4e7bfa52c905ba3f174c2a1f551d7854ce4222f0f47e7c1cf373915b859f6a78bf9e7c5295b1cbba458230db03769",
+                        "sha1": "e41e9c7399c6ea24e3766f7c9f33f6e0711e2783"
+                    },
+                    "required_dependencies": [],
+                    "size": 386918,
+                    "date_published": "2026-12-20T03:03:17.862609Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "bWAR0JI0xQaVbQZv",
+            "type": "MOD",
+            "side": "BOTH",
+            "slug": {
+                "modrinth": "patchouli"
+            },
+            "name": {
+                "modrinth": "Patchouli"
+            },
+            "id": {
+                "modrinth": "nU0bVIaL"
+            },
+            "files": [
+                {
+                    "type": "modrinth",
+                    "file_name": "Patchouli-1.20.1-85-FORGE.jar",
+                    "mc_versions": [
+                        "1.20.1"
+                    ],
+                    "loaders": [
+                        "forge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/nU0bVIaL/versions/94dtOLgZ/Patchouli-1.20.1-85-FORGE.jar",
+                    "id": "94dtOLgZ",
+                    "parent_id": "nU0bVIaL",
+                    "hashes": {
+                        "sha512": "15aedda4efcc553d5e3c83aa867b62554bc2fab298b43f55ed324e10507a3605f0ec2c59c01476e6d80b2a49275ef080142e43a6e663f9463b62f520960fc203",
+                        "sha1": "d4614507d6e4c7cb464bba5eca891978272062ef"
+                    },
+                    "required_dependencies": [],
+                    "size": 642732,
+                    "date_published": "2026-03-08T21:08:41.512166Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "Jh17y0FSMsuDYRMb",
+            "type": "MOD",
+            "side": "BOTH",
+            "slug": {
+                "modrinth": "rhino"
+            },
+            "name": {
+                "modrinth": "Rhino"
+            },
+            "id": {
+                "modrinth": "sk9knFPE"
+            },
+            "files": [
+                {
+                    "type": "modrinth",
+                    "file_name": "rhino-forge-2001.2.3-build.10.jar",
+                    "mc_versions": [
+                        "1.20.1"
+                    ],
+                    "loaders": [
+                        "forge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://cdn.modrinth.com/data/sk9knFPE/versions/uNALdylI/rhino-forge-2001.2.3-build.10.jar",
+                    "id": "uNALdylI",
+                    "parent_id": "sk9knFPE",
+                    "hashes": {
+                        "sha512": "4eb6a635f3eff3baa158539bd55344421cf69b15e28f7da8bf55f370a11c071f3525063a6f81b67fbfca550ad8aaab7e6208df87f65ca6ed2851edd46f032b58",
+                        "sha1": "c83c9b719a6bab33fbd2b3f2f680eb3adbfc1aa1"
+                    },
+                    "required_dependencies": [],
+                    "size": 1798244,
+                    "date_published": "2025-02-12T21:26:49.669723Z"
+                }
+            ]
+        }
+    ],
+    "lockfile_version": 2
 }

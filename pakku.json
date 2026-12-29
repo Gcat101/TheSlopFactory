@@ -1,6 +1,9 @@
 {
     "name": "The Slop Factory",
     "version": "0.0.1",
+    "modrinth": {
+        "project_id": "the-slop-factory"
+    },
     "overrides": [
         "config"
     ]
