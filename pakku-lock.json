@@ -203,6 +203,42 @@
             ]
         },
         {
+            "pakku_id": "fcAM4SXXCYRQeUvP",
+            "type": "MOD",
+            "slug": {
+                "curseforge": "journeymap"
+            },
+            "name": {
+                "curseforge": "JourneyMap"
+            },
+            "id": {
+                "curseforge": "32274"
+            },
+            "files": [
+                {
+                    "type": "curseforge",
+                    "file_name": "journeymap-forge-1.20.1-6.0.9.jar",
+                    "mc_versions": [
+                        "1.20.1"
+                    ],
+                    "loaders": [
+                        "forge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://edge.forgecdn.net/files/10140/829/journeymap-forge-1.20.1-6.0.9.jar",
+                    "id": "10140829",
+                    "parent_id": "32274",
+                    "hashes": {
+                        "sha1": "8737fdd0c2c2b569c55593fa8480c29e2ef947f9",
+                        "md5": "e208fd350abbff2d8678a1932641f5fc"
+                    },
+                    "required_dependencies": [],
+                    "size": 4374406,
+                    "date_published": "2026-12-08T17:21:18.553Z"
+                }
+            ]
+        },
+        {
             "pakku_id": "QB79fDWZp65JK7QK",
             "pakku_links": [
                 "jxqDRiiDgBp7NVKN"
@@ -283,6 +319,43 @@
                     ],
                     "size": 1658792,
                     "date_published": "2026-05-01T10:43:20.410Z"
+                }
+            ]
+        },
+        {
+            "pakku_id": "UmDVx0zN0P4mpTM3",
+            "type": "MOD",
+            "slug": {
+                "curseforge": "mekanism"
+            },
+            "name": {
+                "curseforge": "Mekanism"
+            },
+            "id": {
+                "curseforge": "268560"
+            },
+            "files": [
+                {
+                    "type": "curseforge",
+                    "file_name": "Mekanism-1.20.1-10.4.16.80.jar",
+                    "mc_versions": [
+                        "1.20.1"
+                    ],
+                    "loaders": [
+                        "forge",
+                        "neoforge"
+                    ],
+                    "release_type": "release",
+                    "url": "https://edge.forgecdn.net/files/6552/911/Mekanism-1.20.1-10.4.16.80.jar",
+                    "id": "6552911",
+                    "parent_id": "268560",
+                    "hashes": {
+                        "sha1": "b7f12ae710888b01746507a0aa8cb375f5897158",
+                        "md5": "3791fb5cf1e8b6f583d3a00d5115d1ee"
+                    },
+                    "required_dependencies": [],
+                    "size": 12558456,
+                    "date_published": "2025-05-21T13:09:30.523Z"
                 }
             ]
         },
