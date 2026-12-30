@@ -68,4 +68,24 @@ ServerEvents.recipes(event => {
         A: 'minecraft:amethyst_shard',
         C: 'minecraft:copper_ingot'
     }).id('kubejs:craft_cleaning_core')
+
+    // ---------------------------------------------------------------------
+    // Mekanism automation - the expert loop
+    // The same refinement chain, but scaled up through Mekanism machines so
+    // the Slop Factory can run unattended. Quests point players here.
+    // ---------------------------------------------------------------------
+    // Enrichment Chamber: 8 junk blocks -> 1 Compressed Junk (rate-limited
+    // version of the hand-crafting compression step).
+    event.custom({
+        type: 'mekanism:enriching',
+        input: { amount: 8, ingredient: { tag: 'c:junk_blocks' } },
+        output: { item: 'kubejs:compressed_junk' }
+    }).id('kubejs:enrich_compress_junk')
+
+    // Enrichment Chamber: Compressed Junk -> 2 Purified Scrap (machine wash).
+    event.custom({
+        type: 'mekanism:enriching',
+        input: { ingredient: { item: 'kubejs:compressed_junk' } },
+        output: { item: 'kubejs:purified_scrap', count: 2 }
+    }).id('kubejs:enrich_purify_scrap')
 })

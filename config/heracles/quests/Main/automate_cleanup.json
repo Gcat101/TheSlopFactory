@@ -24,13 +24,22 @@
   ],
   "tasks": {
     "enricher": {
-      "type": "heracles:item_interaction",
+      "type": "heracles:item",
       "title": "Obtain an Enrichment Chamber",
       "icon": {
         "type": "heracles:item",
         "item": "mekanism:enrichment_chamber"
       },
       "item": "mekanism:enrichment_chamber"
+    },
+    "smelter": {
+      "type": "heracles:item",
+      "title": "Obtain a Smelting Factory",
+      "icon": {
+        "type": "heracles:item",
+        "item": "mekanism:basic_smelting_factory"
+      },
+      "item": "mekanism:basic_smelting_factory"
     }
   },
   "rewards": {
