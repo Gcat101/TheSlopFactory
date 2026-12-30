@@ -1,0 +1,57 @@
+{
+  "display": {
+    "icon": {
+      "type": "heracles:item",
+      "item": "kubejs:junk_dust"
+    },
+    "icon_background": "heracles:textures/gui/quest_backgrounds/default.png",
+    "title": "The Dust Line",
+    "subtitle": "Feed the factory dust, not blocks.",
+    "description": [
+      "Junk Dust is the easiest junk to move on a conveyor of machines.",
+      "A Mekanism Crusher chews Compressed Junk into dust, and an Enrichment Chamber turns two Junk Dust into Purified Scrap.",
+      "Split the output between the Crusher and the Enricher and the line runs without you."
+    ],
+    "groups": {
+      "Main": {
+        "position": [2, 2]
+      }
+    }
+  },
+  "settings": {},
+  "dependencies": [
+    "junk_dust"
+  ],
+  "tasks": {
+    "crusher": {
+      "type": "heracles:item",
+      "title": "Obtain a Crusher",
+      "icon": {
+        "type": "heracles:item",
+        "item": "mekanism:crusher"
+      },
+      "item": "mekanism:crusher"
+    },
+    "enricher": {
+      "type": "heracles:item",
+      "title": "Obtain an Enrichment Chamber",
+      "icon": {
+        "type": "heracles:item",
+        "item": "mekanism:enrichment_chamber"
+      },
+      "item": "mekanism:enrichment_chamber"
+    }
+  },
+  "rewards": {
+    "xp": {
+      "type": "heracles:xp",
+      "title": "Progress",
+      "icon": {
+        "type": "heracles:item",
+        "item": "minecraft:experience_bottle"
+      },
+      "xptype": "POINTS",
+      "amount": 220
+    }
+  }
+}

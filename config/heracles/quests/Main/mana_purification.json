@@ -1,0 +1,66 @@
+{
+  "display": {
+    "icon": {
+      "type": "heracles:item",
+      "item": "botania:mana_pool"
+    },
+    "icon_background": "heracles:textures/gui/quest_backgrounds/default.png",
+    "title": "Mana Purification",
+    "subtitle": "Let a Mana Pool do the washing.",
+    "description": [
+      "Botania offers a second, magic-driven route through the Slop Factory.",
+      "Build a Mana Pool and feed it mana, then drop Compressed Junk or Junk Dust into it - the pool washes either straight into Purified Scrap.",
+      "Place an Alchemy Catalyst under the pool and it will refine Purified Scrap into Refined Alloy without a furnace."
+    ],
+    "groups": {
+      "Main": {
+        "position": [-3, 1]
+      }
+    }
+  },
+  "settings": {},
+  "dependencies": [
+    "junk_dust"
+  ],
+  "tasks": {
+    "pool": {
+      "type": "heracles:item",
+      "title": "Obtain a Mana Pool",
+      "icon": {
+        "type": "heracles:item",
+        "item": "botania:mana_pool"
+      },
+      "item": "botania:mana_pool"
+    },
+    "spreader": {
+      "type": "heracles:item",
+      "title": "Obtain a Mana Spreader",
+      "icon": {
+        "type": "heracles:item",
+        "item": "botania:mana_spreader"
+      },
+      "item": "botania:mana_spreader"
+    },
+    "catalyst": {
+      "type": "heracles:item",
+      "title": "Obtain an Alchemy Catalyst",
+      "icon": {
+        "type": "heracles:item",
+        "item": "botania:alchemy_catalyst"
+      },
+      "item": "botania:alchemy_catalyst"
+    }
+  },
+  "rewards": {
+    "xp": {
+      "type": "heracles:xp",
+      "title": "Progress",
+      "icon": {
+        "type": "heracles:item",
+        "item": "minecraft:experience_bottle"
+      },
+      "xptype": "POINTS",
+      "amount": 260
+    }
+  }
+}

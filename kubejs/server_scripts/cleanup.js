@@ -127,12 +127,21 @@ ServerEvents.recipes(event => {
         output: { item: 'kubejs:refined_alloy' }
     }).id('kubejs:mana_alloy')
 
-    // Mekanism Crusher: grind Compressed Junk back apart. While technically a
-    // step backwards from compression, crushing scrap liberates extra material
-    // and gives the Crusher a niche in the wider refinement ecosystem.
+    // Mekanism Crusher: grind Compressed Junk down into the Junk Dust that
+    // feeds the dust line. This is the machine equivalent of the hand-crafted
+    // `grind_junk_dust` recipe, and the reason a Crusher earns its place in an
+    // automated Slop Factory.
     event.custom({
         type: 'mekanism:crushing',
         input: { ingredient: { item: 'kubejs:compressed_junk' } },
-        output: { item: 'kubejs:purified_scrap' }
+        output: { item: 'kubejs:junk_dust', count: 2 }
     }).id('kubejs:crush_compressed_junk')
+
+    // Mekanism Crusher: crush Junk Dust straight into Purified Scrap, so a
+    // fully automated line can skip the hand compression step entirely.
+    event.custom({
+        type: 'mekanism:crushing',
+        input: { amount: 2, ingredient: { item: 'kubejs:junk_dust' } },
+        output: { item: 'kubejs:purified_scrap' }
+    }).id('kubejs:crush_junk_dust')
 })
