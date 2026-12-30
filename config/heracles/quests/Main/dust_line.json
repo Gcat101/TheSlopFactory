@@ -9,7 +9,7 @@
     "subtitle": "Feed the factory dust, not blocks.",
     "description": [
       "Junk Dust is the easiest junk to move on a conveyor of machines.",
-      "A Mekanism Crusher chews Compressed Junk into dust, and an Enrichment Chamber turns two Junk Dust into Purified Scrap.",
+      "A Mekanism Crusher chews Compressed Junk - or 4 raw junk blocks straight from the world - into dust, and an Enrichment Chamber turns two Junk Dust into Purified Scrap.",
       "Split the output between the Crusher and the Enricher and the line runs without you."
     ],
     "groups": {

@@ -158,4 +158,20 @@ ServerEvents.recipes(event => {
     // and let a Crusher skip the compression step the quest tree depends on.
     // The dust -> scrap step belongs to the Enrichment Chamber and the Mana Pool
     // only, so each machine keeps a distinct role in the Slop Factory.
+
+    // ---------------------------------------------------------------------
+    // The Raw Crusher line - feed the Crusher the world's junk directly
+    //
+    // The hand line compresses 8 junk blocks, then crushes that lump into 2
+    // Junk Dust: 4 junk blocks per dust. A Crusher fed raw junk blocks at
+    // 4 blocks -> 1 Junk Dust runs at exactly the same rate, so the world's
+    // junk can be fed straight into a machine line with no crafting step.
+    // This is the automation milestone: point a Crusher at a Junk Tank filled
+    // from the world and the factory drinks it dry.
+    // ---------------------------------------------------------------------
+    event.custom({
+        type: 'mekanism:crushing',
+        input: { amount: 4, ingredient: { tag: 'c:junk_blocks' } },
+        output: { item: 'kubejs:junk_dust' }
+    }).id('kubejs:crush_junk_blocks')
 })

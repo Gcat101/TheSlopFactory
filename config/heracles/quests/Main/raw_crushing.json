@@ -1,0 +1,59 @@
+{
+  "display": {
+    "icon": {
+      "type": "heracles:item",
+      "item": "kubejs:junk_dust"
+    },
+    "icon_background": "heracles:textures/gui/quest_backgrounds/default.png",
+    "title": "Raw Crushing",
+    "subtitle": "Feed the world's junk straight into the Crusher.",
+    "description": [
+      "The Crusher does not need Compressed Junk to make dust: 4 junk blocks go straight in and 1 Junk Dust comes out.",
+      "That is the same rate as compressing first, without the crafting step - point a Crusher at the world's junk and it drinks the clutter dry.",
+      "Pair it with the Enrichment Chamber and the line runs from raw world junk to Purified Scrap with no hand-work at all."
+    ],
+    "groups": {
+      "Main": {
+        "position": [3, 2]
+      }
+    }
+  },
+  "settings": {},
+  "dependencies": [
+    "dust_line"
+  ],
+  "tasks": {
+    "crusher": {
+      "type": "heracles:item",
+      "title": "Have a Crusher on the line",
+      "icon": {
+        "type": "heracles:item",
+        "item": "mekanism:crusher"
+      },
+      "item": "mekanism:crusher"
+    },
+    "dust": {
+      "type": "heracles:item",
+      "title": "Collect 8 Junk Dust",
+      "icon": {
+        "type": "heracles:item",
+        "item": "kubejs:junk_dust"
+      },
+      "item": "kubejs:junk_dust",
+      "amount": 8,
+      "collection": "AUTOMATIC"
+    }
+  },
+  "rewards": {
+    "xp": {
+      "type": "heracles:xp",
+      "title": "Progress",
+      "icon": {
+        "type": "heracles:item",
+        "item": "minecraft:experience_bottle"
+      },
+      "xptype": "POINTS",
+      "amount": 200
+    }
+  }
+}

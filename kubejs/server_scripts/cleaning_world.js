@@ -210,19 +210,24 @@ JUNK_BLOCK_IDS.forEach(id => {
             return
         }
 
-        // Purify the block that was clicked...
-        const purified = purifyBlock(event.block, player)
-
-        // ...and, when the operator sneaks, sweep the eight blocks around it on
-        // the same layer. Sneak-cleaning is the fast way to wipe out the
-        // stray junk the Creep leaves behind without a machine in sight.
-        let swept = 0
+        // Collect the targets first: the clicked block, plus - when the
+        // operator sneaks - the eight blocks around it on the same layer.
+        // Sneak-cleaning is the fast way to wipe out the stray junk the Creep
+        // leaves behind without a machine in sight. Only junk is ever queued,
+        // so the sweep can never touch anything a player built.
+        const targets = []
         try {
-            if (purified && isSneaking(player)) {
+            if (isJunkBlock(event.block)) {
+                targets.push(event.block)
+            }
+        } catch (e) {
+        }
+        try {
+            if (targets.length > 0 && isSneaking(player)) {
                 SWEEP_OFFSETS.forEach(offset => {
                     const neighbour = event.block.offset(offset[0], 0, offset[1])
-                    if (isJunkBlock(neighbour) && purifyBlock(neighbour, player)) {
-                        swept++
+                    if (isJunkBlock(neighbour)) {
+                        targets.push(neighbour)
                     }
                 })
             }
@@ -230,11 +235,56 @@ JUNK_BLOCK_IDS.forEach(id => {
             // The sweep is a bonus - never let it block the main cleaning.
         }
 
-        // A little feedback so operators know the core did its job. Feedback is
-        // cosmetic - never let it break the cleaning mechanic.
+        if (targets.length === 0) {
+            return
+        }
+
+        // Apply the purification on the NEXT server tick instead of right now.
+        //
+        // The Heracles "Purify the World" quest watches the Forge
+        // RightClickBlock event and reads the block state there. If we wiped
+        // the junk to air during our own RightClickBlock listener, a listener
+        // that runs after ours (Heracles') would see air and the quest task
+        // would never fire. Deferring the world edit by one tick leaves the
+        // junk block in place for the rest of this event's dispatch - every
+        // other listener (Heracles included) sees the junk - and the clean
+        // itself lands a tick later, out of every listener's view.
+        //
+        // If a server is somehow unavailable, fall back to cleaning immediately
+        // so the Core never stops working.
+        let scheduled = false
         try {
-            if (swept > 0) {
-                player.tell(Text.green('The Cleaning Core sweeps ' + (swept + 1) + ' blocks of junk!'))
+            const server = event.server
+            if (server != null) {
+                server.scheduleInTicks(1, () => {
+                    targets.forEach(target => {
+                        try {
+                            purifyBlock(target, player)
+                        } catch (e) {
+                        }
+                    })
+                })
+                scheduled = true
+            }
+        } catch (e) {
+            scheduled = false
+        }
+
+        if (!scheduled) {
+            targets.forEach(target => {
+                try {
+                    purifyBlock(target, player)
+                } catch (e) {
+                }
+            })
+        }
+
+        // A little feedback so operators know the core did its job. Feedback is
+        // cosmetic - never let it break the cleaning mechanic. Counted from the
+        // queued targets so the message matches what is about to be cleaned.
+        try {
+            if (targets.length > 1) {
+                player.tell(Text.green('The Cleaning Core sweeps ' + targets.length + ' blocks of junk!'))
             } else {
                 player.tell(Text.green('The Cleaning Core purifies the junk!'))
             }
