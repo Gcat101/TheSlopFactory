@@ -4,42 +4,10 @@
 //
 // All custom items live under the `kubejs:` namespace (KubeJS auto-namespaces
 // anything registered through StartupEvents.registry).
-
-// A unified set of "world junk" blocks: the common debris that clutters every
-// biome. We register BOTH an item tag (for crafting) and a block tag (for the
-// in-world cleaning mechanic) so the two sides of the loop stay in sync.
-const JUNK_BLOCKS = [
-    'minecraft:cobblestone',
-    'minecraft:mossy_cobblestone',
-    'minecraft:stone',
-    'minecraft:granite',
-    'minecraft:diorite',
-    'minecraft:andesite',
-    'minecraft:gravel',
-    'minecraft:dirt',
-    'minecraft:coarse_dirt',
-    'minecraft:sand',
-    'minecraft:red_sand',
-    'minecraft:clay',
-    'minecraft:netherrack',
-    'minecraft:end_stone',
-    'minecraft:deepslate',
-    'minecraft:cobbled_deepslate',
-    'minecraft:tuff',
-    'minecraft:calcite',
-    'minecraft:soul_sand',
-    'minecraft:soul_soil',
-    'minecraft:basalt',
-    'minecraft:blackstone'
-]
-
-ServerEvents.tags('item', event => {
-    event.add('c:junk_blocks', JUNK_BLOCKS)
-})
-
-ServerEvents.tags('block', event => {
-    event.add('c:junk_blocks', JUNK_BLOCKS)
-})
+//
+// The junk block list and the `c:junk_blocks` tags are defined in
+// cleaning_world.js so there is exactly one list, shared by the recipes and
+// the in-world cleaning mechanic.
 
 ServerEvents.recipes(event => {
 
@@ -90,6 +58,16 @@ ServerEvents.recipes(event => {
     }).id('kubejs:craft_cleaning_core')
 
     // ---------------------------------------------------------------------
+    // Junk Dust - the extra feed-stock for the automated loop
+    // One Compressed Junk can be ground into two Junk Dust, and Junk Dust can
+    // be pressed back into Purified Scrap through the Mekanism chain. This
+    // gives the factory a second, faster pathway once it is automated.
+    // ---------------------------------------------------------------------
+    event.shapeless('2x kubejs:junk_dust', [
+        'kubejs:compressed_junk'
+    ]).id('kubejs:grind_junk_dust')
+
+    // ---------------------------------------------------------------------
     // Mekanism automation - the expert loop
     // The same refinement chain, but scaled up through Mekanism machines so
     // the Slop Factory can run unattended. Quests point players here.
@@ -109,6 +87,14 @@ ServerEvents.recipes(event => {
         output: { item: 'kubejs:purified_scrap', count: 2 }
     }).id('kubejs:enrich_purify_scrap')
 
+    // Enrichment Chamber: Junk Dust -> Purified Scrap, the final link in the
+    // dust pathway so an automated line can consume junk directly.
+    event.custom({
+        type: 'mekanism:enriching',
+        input: { amount: 2, ingredient: { item: 'kubejs:junk_dust' } },
+        output: { item: 'kubejs:purified_scrap' }
+    }).id('kubejs:enrich_junk_dust_scrap')
+
     // ---------------------------------------------------------------------
     // Botania integration - the magical purification route
     // Mana is a natural cleansing force: a Mana Pool can wash Compressed Junk
@@ -123,8 +109,16 @@ ServerEvents.recipes(event => {
         output: { item: 'kubejs:purified_scrap', count: 2 }
     }).id('kubejs:mana_purify_scrap')
 
-    // Alchemy Catalyst: turn Purified Scrap directly into Refined Alloy with mana
-    // instead of a furnace, completing an entirely magic-driven refinement path.
+    // Mana Pool: Junk Dust -> Purified Scrap, the dust pathway for mana users.
+    event.custom({
+        type: 'botania:mana_infusion',
+        input: { item: 'kubejs:junk_dust' },
+        mana: 600,
+        output: { item: 'kubejs:purified_scrap' }
+    }).id('kubejs:mana_purify_dust')
+
+    // Alchemy Catalyst: turn Purified Scrap directly into Refined Alloy with
+    // mana instead of a furnace, completing an entirely magic-driven path.
     event.custom({
         type: 'botania:mana_infusion',
         catalyst: { type: 'block', block: 'botania:alchemy_catalyst' },

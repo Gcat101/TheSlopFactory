@@ -4,9 +4,9 @@
 // from the world, one block at a time. This is the literal goal of the Slop
 // Factory - leave no junk behind.
 
-// The list of blocks that count as "world junk". Kept in sync with the
-// `c:junk_blocks` tags defined in cleanup.js so the crafting tag and the
-// in-world cleaning mechanic cover exactly the same blocks.
+// Every block that counts as "world junk". This is the single source of truth
+// for the pack's junk list: the `c:junk_blocks` tags below are built from it,
+// and the in-world cleaning listeners cover exactly the same ids.
 const JUNK_BLOCK_IDS = [
     'minecraft:cobblestone',
     'minecraft:mossy_cobblestone',
@@ -32,32 +32,50 @@ const JUNK_BLOCK_IDS = [
     'minecraft:blackstone'
 ]
 
-// NOTE (1): BlockEvents.rightClicked's filter is transformed by KubeJS into a
-// Block object via BlockWrapper.getBlock(), which only accepts real registry
-// ids - a `#tag` string does NOT work there. So we register one listener per
-// junk block id instead, which is the documented, reliable pattern.
+// Register BOTH tags from the same list so the crafting tag and the in-world
+// cleaning mechanic can never drift apart.
+ServerEvents.tags('item', event => {
+    event.add('c:junk_blocks', JUNK_BLOCK_IDS)
+})
+
+ServerEvents.tags('block', event => {
+    event.add('c:junk_blocks', JUNK_BLOCK_IDS)
+})
+
+// NOTE (1): BlockEvents.rightClicked's filter is transformed into a Block via
+// BlockWrapper.getBlock(), which only accepts real registry ids - a `#tag`
+// string resolves to null, so tag filters never fire. Hence one listener per
+// junk block id, which is the documented, reliable pattern.
 //
 // NOTE (2): event.cancel() throws an internal EventExit to short-circuit the
 // handler, so NOTHING after it runs. All work (block removal, feedback) must
 // therefore happen BEFORE cancel() is called.
+//
+// NOTE (3): event.item is the item in the hand that right-clicked. Both hands
+// can hold an item, and the tool should work in either hand, so we check both
+// hands for a Cleaning Core instead of trusting event.item alone.
 JUNK_BLOCK_IDS.forEach(id => {
     BlockEvents.rightClicked(id, event => {
-        // Only the Cleaning Core triggers cleaning; bare hands mine as normal.
-        if (String(event.item.id) !== 'kubejs:cleaning_core') {
+        const player = event.player
+
+        // Is a Cleaning Core held in either hand?
+        const mainHand = player.getMainHandItem()
+        const offHand = player.getOffhandItem()
+        const hasCore = (mainHand && String(mainHand.id) === 'kubejs:cleaning_core') ||
+            (offHand && String(offHand.id) === 'kubejs:cleaning_core')
+
+        if (!hasCore) {
             return
         }
 
         // Erase the junk block, leaving clean air in its place.
         event.block.set('minecraft:air')
 
-        // A little feedback so operators know the core did its job. There is
-        // no JavaScript-visible creative-mode helper in KubeJS 6.5 (the
-        // PlayerKJS mixin only exposes setCreativeMode), so the message is
-        // always shown; it is cosmetic and guarded against API drift.
+        // A little feedback so operators know the core did its job. Feedback is
+        // cosmetic - never let it break the cleaning mechanic.
         try {
-            event.player.tell(Text.green('The Cleaning Core purifies the junk!'))
+            player.tell(Text.green('The Cleaning Core purifies the junk!'))
         } catch (e) {
-            // Feedback is cosmetic - never let it break the cleaning mechanic.
         }
 
         // Cancel the default interaction LAST (it aborts the rest of this

@@ -1,0 +1,49 @@
+{
+  "display": {
+    "icon": {
+      "type": "heracles:item",
+      "item": "kubejs:junk_dust"
+    },
+    "icon_background": "heracles:textures/gui/quest_backgrounds/default.png",
+    "title": "Junk Dust",
+    "subtitle": "Grind the junk down into something the factory can drink.",
+    "description": [
+      "Compressed Junk is bulky. Grind one into 2 Junk Dust to make it easier to feed the machines.",
+      "Junk Dust refines into Purified Scrap in a Mekanism Enrichment Chamber, a Botania Mana Pool with a small mana cost, or any hand recipe you prefer.",
+      "It is the easiest junk to route into an automated line."
+    ],
+    "groups": {
+      "Main": {
+        "position": [-2, 1]
+      }
+    }
+  },
+  "settings": {},
+  "dependencies": [
+    "junk_collector"
+  ],
+  "tasks": {
+    "dust": {
+      "type": "heracles:item",
+      "title": "Collect Junk Dust",
+      "icon": {
+        "type": "heracles:item",
+        "item": "kubejs:junk_dust"
+      },
+      "item": "kubejs:junk_dust",
+      "amount": 4
+    }
+  },
+  "rewards": {
+    "xp": {
+      "type": "heracles:xp",
+      "title": "Progress",
+      "icon": {
+        "type": "heracles:item",
+        "item": "minecraft:experience_bottle"
+      },
+      "xptype": "POINTS",
+      "amount": 100
+    }
+  }
+}
