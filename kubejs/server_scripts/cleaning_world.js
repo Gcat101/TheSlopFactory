@@ -32,7 +32,10 @@ global.JUNK_BLOCK_IDS = [
     'minecraft:soul_sand',
     'minecraft:soul_soil',
     'minecraft:basalt',
-    'minecraft:blackstone'
+    'minecraft:blackstone',
+    'minecraft:rooted_dirt',
+    'minecraft:dripstone_block',
+    'minecraft:pointed_dripstone'
 ]
 
 // Local alias so this file can still read the list directly.
@@ -100,6 +103,15 @@ JUNK_BLOCK_IDS.forEach(id => {
             // Purely a bonus - never let loot block the cleaning.
         }
 
+        // Bump the operator's purification counter (reported by
+        // `/kubejs custom_command slopfactory_progress`). Purely cosmetic -
+        // never let counting interfere with cleaning.
+        try {
+            const cleaned = player.persistentData.getInt('slopCleanedCount')
+            player.persistentData.putInt('slopCleanedCount', cleaned + 1)
+        } catch (e) {
+        }
+
         // A little feedback so operators know the core did its job. Feedback is
         // cosmetic - never let it break the cleaning mechanic.
         try {
@@ -111,4 +123,21 @@ JUNK_BLOCK_IDS.forEach(id => {
         // callback, so nothing may follow it).
         event.cancel()
     })
+})
+
+// Read-only progress readout: `/kubejs custom_command slopfactory_progress`.
+// KubeJS's custom_command argument is a single word, so the command has no
+// parameters - it simply reports the running total for the player who sent it.
+ServerEvents.customCommand('slopfactory_progress', event => {
+    const player = event.entity
+    if (player == null || !player.isPlayer()) {
+        return
+    }
+
+    try {
+        const cleaned = player.persistentData.getInt('slopCleanedCount')
+        player.tell(Text.green('Junk blocks purified so far: ' + cleaned))
+    } catch (e) {
+        player.tell(Text.green('Junk blocks purified so far: 0'))
+    }
 })

@@ -32,12 +32,12 @@ const CREEP_RADIUS = 16
 // (see tryPlaceJunk), so a stone or dirt floor inside a roofed base is safe.
 //
 // NOTE: only CLEAN ground belongs here. Blocks that are themselves junk
-// (stone, dirt, sand, gravel, ...) are deliberately NOT in this list, so the
-// creep never stacks junk on top of junk. grass_block, podzol, mycelium,
-// rooted_dirt and snow_block are clean surfaces, so junk can appear on them.
+// (stone, dirt, sand, gravel, rooted_dirt, ...) are deliberately NOT in this
+// list, so the creep never stacks junk on top of junk. grass_block, podzol,
+// mycelium and snow_block are clean surfaces, so junk can appear on them - and
+// the isJunk() guard below keeps that true even if the junk list grows later.
 const GROUND_IDS = [
     'minecraft:grass_block',
-    'minecraft:rooted_dirt',
     'minecraft:podzol',
     'minecraft:mycelium',
     'minecraft:snow_block'
@@ -52,6 +52,13 @@ function isGround(id) {
 // at load time) so load order never matters.
 function junkIds() {
     return global.JUNK_BLOCK_IDS || []
+}
+
+// True when the id is in the shared junk list. Guarding placement with this
+// means a junk block can never end up as ground for more junk, even if the
+// whitelist and the junk list drift apart later.
+function isJunk(id) {
+    return junkIds().indexOf(id) !== -1
 }
 
 // Pick a random junk block id from the shared list.
@@ -79,7 +86,9 @@ function tryPlaceJunk(level, player) {
 
     // Only the overworld creep: the nether has no sky light so nothing would
     // ever pass the skylight check, and the end's floor is end_stone (which is
-    // junk itself, so stacking junk on it would just hide the problem).
+    // junk itself, so stacking junk on it would just hide the problem). The
+    // overworld check happens before anything is read, so it is never a
+    // per-block cost in the other dimensions.
     if (!level.isOverworld()) {
         return false
     }
@@ -93,8 +102,9 @@ function tryPlaceJunk(level, player) {
         const above = level.getBlock(x, y + 1, z)
 
         // Only clutter clean natural ground: GROUND_IDS holds no junk blocks,
-        // so a junk block can never be the surface another junk block lands on.
-        if (!isGround(ground.getId())) {
+        // and isJunk() double-checks the shared junk list, so a junk block can
+        // never be the surface another junk block lands on.
+        if (!isGround(ground.getId()) || isJunk(ground.getId())) {
             continue
         }
 
