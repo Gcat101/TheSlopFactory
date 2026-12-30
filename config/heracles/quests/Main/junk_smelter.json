@@ -1,0 +1,59 @@
+{
+  "display": {
+    "icon": {
+      "type": "heracles:item",
+      "item": "minecraft:water_bucket"
+    },
+    "icon_background": "heracles:textures/gui/quest_backgrounds/default.png",
+    "title": "Junk Smelter",
+    "subtitle": "Purify your compressed junk into scrap.",
+    "description": [
+      "Wash your Compressed Junk with water to produce Purified Scrap.",
+      "Combine 2 Compressed Junk with a water bucket (the bucket is returned).",
+      "Then smelt the Purified Scrap into Refined Alloy."
+    ],
+    "groups": {
+      "Main": {
+        "position": [1, 1]
+      }
+    }
+  },
+  "settings": {},
+  "dependencies": [
+    "junk_collector"
+  ],
+  "tasks": {
+    "purify": {
+      "type": "heracles:item",
+      "title": "Make Purified Scrap",
+      "icon": {
+        "type": "heracles:item",
+        "item": "kubejs:purified_scrap"
+      },
+      "item": "kubejs:purified_scrap",
+      "amount": 4
+    },
+    "alloy": {
+      "type": "heracles:item",
+      "title": "Smelt Refined Alloy",
+      "icon": {
+        "type": "heracles:item",
+        "item": "kubejs:refined_alloy"
+      },
+      "item": "kubejs:refined_alloy",
+      "amount": 2
+    }
+  },
+  "rewards": {
+    "xp": {
+      "type": "heracles:xp",
+      "title": "Progress",
+      "icon": {
+        "type": "heracles:item",
+        "item": "minecraft:experience_bottle"
+      },
+      "xptype": "POINTS",
+      "amount": 200
+    }
+  }
+}

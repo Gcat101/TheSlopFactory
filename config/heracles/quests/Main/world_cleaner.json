@@ -1,0 +1,50 @@
+{
+  "display": {
+    "icon": {
+      "type": "heracles:item",
+      "item": "minecraft:grass_block"
+    },
+    "icon_background": "heracles:textures/gui/quest_backgrounds/default.png",
+    "title": "World Cleaner",
+    "subtitle": "Restore the world to its natural beauty.",
+    "description": [
+      "The ultimate goal of the Slop Factory: leave no junk behind.",
+      "Process 64 Compressed Junk in total to prove the world is clean.",
+      "Congratulations, operator. The world thanks you."
+    ],
+    "groups": {
+      "Main": {
+        "position": [1, 3]
+      }
+    }
+  },
+  "settings": {},
+  "dependencies": [
+    "automate_cleanup"
+  ],
+  "tasks": {
+    "clean_world": {
+      "type": "heracles:item",
+      "title": "Process 64 Compressed Junk",
+      "icon": {
+        "type": "heracles:item",
+        "item": "kubejs:compressed_junk"
+      },
+      "item": "kubejs:compressed_junk",
+      "amount": 64,
+      "collection": "manual"
+    }
+  },
+  "rewards": {
+    "xp": {
+      "type": "heracles:xp",
+      "title": "Enlighten",
+      "icon": {
+        "type": "heracles:item",
+        "item": "minecraft:experience_bottle"
+      },
+      "xptype": "LEVEL",
+      "amount": 10
+    }
+  }
+}

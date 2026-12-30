@@ -1,0 +1,47 @@
+{
+  "display": {
+    "icon": {
+      "type": "heracles:item",
+      "item": "minecraft:cobblestone"
+    },
+    "icon_background": "heracles:textures/gui/quest_backgrounds/default.png",
+    "title": "First Steps",
+    "subtitle": "The world is full of junk. Start cleaning.",
+    "description": [
+      "The world is overrun with junk blocks that clutter every biome.",
+      "Mine some common junk (cobblestone, gravel, dirt, sand...).",
+      "Compress any 8 junk blocks in a crafting grid into a single Compressed Junk."
+    ],
+    "groups": {
+      "Main": {
+        "position": [0, 0]
+      }
+    }
+  },
+  "settings": {},
+  "dependencies": [],
+  "tasks": {
+    "first_steps": {
+      "type": "heracles:item",
+      "title": "Refine Compressed Junk",
+      "icon": {
+        "type": "heracles:item",
+        "item": "kubejs:compressed_junk"
+      },
+      "item": "kubejs:compressed_junk",
+      "amount": 1
+    }
+  },
+  "rewards": {
+    "tip": {
+      "type": "heracles:xp",
+      "title": "A small reward",
+      "icon": {
+        "type": "heracles:item",
+        "item": "minecraft:experience_bottle"
+      },
+      "xptype": "POINTS",
+      "amount": 50
+    }
+  }
+}

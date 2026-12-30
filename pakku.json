@@ -5,6 +5,9 @@
         "project_id": "the-slop-factory"
     },
     "overrides": [
-        "config"
+        "config",
+        "kubejs",
+        "defaultconfigs",
+        "options.txt"
     ]
 }

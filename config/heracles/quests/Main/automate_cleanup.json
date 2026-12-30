@@ -1,0 +1,48 @@
+{
+  "display": {
+    "icon": {
+      "type": "heracles:item",
+      "item": "mekanism:basic_control_circuit"
+    },
+    "icon_background": "heracles:textures/gui/quest_backgrounds/default.png",
+    "title": "Automate the Cleanup",
+    "subtitle": "Let Mekanism do the heavy lifting.",
+    "description": [
+      "Cleaning by hand is slow. Automate it with Mekanism machines.",
+      "Set up an Enrichment Chamber and Smelting Factory to process junk en masse.",
+      "A fully automated Slop Factory never sleeps."
+    ],
+    "groups": {
+      "Main": {
+        "position": [0, 3]
+      }
+    }
+  },
+  "settings": {},
+  "dependencies": [
+    "cleaning_core"
+  ],
+  "tasks": {
+    "enricher": {
+      "type": "heracles:item_interaction",
+      "title": "Obtain an Enrichment Chamber",
+      "icon": {
+        "type": "heracles:item",
+        "item": "mekanism:enrichment_chamber"
+      },
+      "item": "mekanism:enrichment_chamber"
+    }
+  },
+  "rewards": {
+    "xp": {
+      "type": "heracles:xp",
+      "title": "Progress",
+      "icon": {
+        "type": "heracles:item",
+        "item": "minecraft:experience_bottle"
+      },
+      "xptype": "POINTS",
+      "amount": 400
+    }
+  }
+}

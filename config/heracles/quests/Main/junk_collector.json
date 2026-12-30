@@ -1,0 +1,60 @@
+{
+  "display": {
+    "icon": {
+      "type": "heracles:item",
+      "item": "kubejs:compressed_junk"
+    },
+    "icon_background": "heracles:textures/gui/quest_backgrounds/default.png",
+    "title": "Junk Collector",
+    "subtitle": "Compress a whole stack's worth of junk.",
+    "description": [
+      "Now that you can compress junk, gather enough to make 8 Compressed Junk.",
+      "This represents a serious dent in the world's clutter."
+    ],
+    "groups": {
+      "Main": {
+        "position": [-1, 1]
+      }
+    }
+  },
+  "settings": {},
+  "dependencies": [
+    "first_steps"
+  ],
+  "tasks": {
+    "collect": {
+      "type": "heracles:item",
+      "title": "Collect Compressed Junk",
+      "icon": {
+        "type": "heracles:item",
+        "item": "kubejs:compressed_junk"
+      },
+      "item": "kubejs:compressed_junk",
+      "amount": 8
+    }
+  },
+  "rewards": {
+    "xp": {
+      "type": "heracles:xp",
+      "title": "Progress",
+      "icon": {
+        "type": "heracles:item",
+        "item": "minecraft:experience_bottle"
+      },
+      "xptype": "POINTS",
+      "amount": 120
+    },
+    "bundle": {
+      "type": "heracles:item",
+      "title": "Junk Bundle",
+      "icon": {
+        "type": "heracles:item",
+        "item": "kubejs:compressed_junk"
+      },
+      "item": {
+        "id": "kubejs:compressed_junk",
+        "count": 4
+      }
+    }
+  }
+}

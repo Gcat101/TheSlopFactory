@@ -1,0 +1,4 @@
+# Runtime / local-generated files (do not track)
+logs/
+saves/
+*.log

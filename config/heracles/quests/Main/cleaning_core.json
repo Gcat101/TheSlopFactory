@@ -1,0 +1,49 @@
+{
+  "display": {
+    "icon": {
+      "type": "heracles:item",
+      "item": "kubejs:cleaning_core"
+    },
+    "icon_background": "heracles:textures/gui/quest_backgrounds/default.png",
+    "title": "Cleaning Core",
+    "subtitle": "Assemble the tool that purifies the world.",
+    "description": [
+      "The Cleaning Core is the master tool of the Slop Factory.",
+      "Assemble it from Refined Alloy, Amethyst Shards and Copper.",
+      "Each Cleaning Core marks a region of the world as purified."
+    ],
+    "groups": {
+      "Main": {
+        "position": [-1, 2]
+      }
+    }
+  },
+  "settings": {},
+  "dependencies": [
+    "junk_smelter"
+  ],
+  "tasks": {
+    "core": {
+      "type": "heracles:item",
+      "title": "Craft a Cleaning Core",
+      "icon": {
+        "type": "heracles:item",
+        "item": "kubejs:cleaning_core"
+      },
+      "item": "kubejs:cleaning_core",
+      "amount": 1
+    }
+  },
+  "rewards": {
+    "xp": {
+      "type": "heracles:xp",
+      "title": "Progress",
+      "icon": {
+        "type": "heracles:item",
+        "item": "minecraft:experience_bottle"
+      },
+      "xptype": "POINTS",
+      "amount": 300
+    }
+  }
+}
