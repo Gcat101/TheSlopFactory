@@ -190,11 +190,113 @@ const SWEEP_OFFSETS = [
 // tool keeps working whichever name the running KubeJS build exposes.
 const CORE_ITEM_ID = 'kubejs:cleaning_core'
 
+// The Scrub Brush is the cheap, early sibling of the Cleaning Core: it cleans a
+// single junk block per click (no sweep) and wears out after 24 uses. It is
+// handled by the same listeners so both tools purify identically - the only
+// difference is that the Brush never sweeps and cannot be used in the off hand
+// (it is a tool, not a focus).
+const BRUSH_ITEM_ID = 'kubejs:scrub_brush'
+
 function isHoldingCore(stack) {
     try {
         return stack != null && String(stack.id) === CORE_ITEM_ID
     } catch (e) {
         return false
+    }
+}
+
+function isHoldingBrush(stack) {
+    try {
+        return stack != null && String(stack.id) === BRUSH_ITEM_ID
+    } catch (e) {
+        return false
+    }
+}
+
+// True when the operator is holding a Cleaning Core in either hand, or a Scrub
+// Brush in the main hand.
+function holdsCleaningTool(player) {
+    if (holdsCore(player)) {
+        return true
+    }
+    try {
+        if (isHoldingBrush(player.getMainHandItem())) {
+            return true
+        }
+    } catch (e) {
+    }
+    return false
+}
+
+// True when the operator is holding an actual Cleaning Core (either hand). The
+// sweep is a Core-only bonus - the Scrub Brush never sweeps.
+function holdsCoreTool(player) {
+    return holdsCore(player)
+}
+
+// Wears the held Scrub Brush by one durability point and discards it once it
+// breaks. KubeJS's LivingEntity wrapper exposes damageHeldItem(hand, amount);
+// the hand enum name is easy to spell wrong across KubeJS builds, so several
+// spellings are tried before falling back to a direct NBT edit of the stack
+// (which works on any build, since 1.20.1 stores damage as a plain 'Damage' int
+// and a stack at maxDamage is simply cleared).
+function wearBrush(player) {
+    try {
+        player.damageHeldItem('MAIN_HAND', 1)
+        return
+    } catch (e) {
+    }
+    try {
+        player.damageHeldItem('main_hand', 1)
+        return
+    } catch (e) {
+    }
+    try {
+        player.damageHeldItem('mainhand', 1)
+        return
+    } catch (e) {
+    }
+    try {
+        player.damageEquipment('MAINHAND', 1)
+        return
+    } catch (e) {
+    }
+
+    // Manual fallback: bump the stack's Damage tag, break it at its max.
+    // 1.20.1 stores durability as a plain 'Damage' int in the stack's NBT.
+    // KubeJS re-exposes ItemStack#getNbt() as getNbt(), which returns a
+    // CompoundTag whose getInt/putInt are usable directly from JS. We read
+    // 'Damage', add one, and either write it back or blank the slot once it
+    // reaches the brush's max (24).
+    try {
+        const stack = player.getMainHandItem()
+        if (stack == null || stack.isEmpty()) {
+            return
+        }
+        const max = 24
+        let damage = 0
+        try {
+            const tag = stack.getNbt()
+            if (tag != null) {
+                damage = tag.getInt('Damage') || 0
+            }
+        } catch (e2) {
+            damage = 0
+        }
+        damage = damage + 1
+        if (damage >= max) {
+            player.setMainHandItem(Item.of('minecraft:air'))
+        } else {
+            try {
+                const tag = stack.getNbt()
+                if (tag != null) {
+                    tag.putInt('Damage', damage)
+                }
+            } catch (e3) {
+            }
+        }
+    } catch (e) {
+        // Never let wear stop the scrub.
     }
 }
 
@@ -230,10 +332,12 @@ JUNK_BLOCK_IDS.forEach(id => {
             return
         }
 
-        // Is a Cleaning Core held in either hand?
-        if (!holdsCore(player)) {
-            return
-        }
+        // NOTE: the "is a cleaning tool held?" check below happens AFTER the
+        // single-hand-dispatch guard, so the decision order is first "is this
+        // the one dispatch to act on?" and only then "is the tool actually in
+        // the hand that dispatch refers to?". That matters for the Scrub Brush:
+        // the click that wears it out removes it before the off-hand dispatch
+        // arrives, and we do not want that late dispatch to re-run any logic.
 
         // Only act on ONE of the two hand events Forge fires for a single
         // right-click. Forge dispatches PlayerInteractEvent.RightClickBlock for
@@ -242,23 +346,68 @@ JUNK_BLOCK_IDS.forEach(id => {
         // Because the erase is deferred a tick (so the Purify the World quest
         // still sees the junk), both dispatches would queue the very same blocks
         // and each one would purify them again on the next tick - dropping two
-        // Junk Dust per block and bumping the purified counter twice. holdsCore()
-        // already looks at both hands, so acting only on the main-hand event
-        // still works for a Core held in the off hand.
-        let handId = null
+        // Junk Dust per block and bumping the purified counter twice.
+        //
+        // The Core can live in EITHER hand, so the check cannot simply be
+        // "main hand only": that would break a Core held in the off hand (the
+        // off-hand dispatch is the only one that would still fire, and it gets
+        // rejected here). Instead pick the single dispatch whose hand actually
+        // holds a Core. Main-hand click -> act on the main-hand event (and the
+        // off-hand dispatch that follows is ignored). Off-hand click -> the
+        // main hand is empty of a Core, so the main-hand dispatch is skipped
+        // and the off-hand one is the one that acts.
+        let handIsMain = null
         try {
             const hand = event.hand
             if (hand != null) {
+                let handName = ''
                 try {
-                    handId = String(hand.name())
+                    handName = String(hand.name())
                 } catch (e2) {
-                    handId = String(hand)
+                    handName = String(hand)
                 }
+                handIsMain = handName.toLowerCase().indexOf('main') !== -1
             }
         } catch (e) {
-            handId = null
+            handIsMain = null
         }
-        if (handId != null && handId.toLowerCase().indexOf('main') === -1) {
+
+        // Unknown hand (a KubeJS build that does not expose it): fall through
+        // and act normally rather than silently disabling the tool.
+        if (handIsMain === true) {
+            // Main-hand dispatch: act only if a cleaning tool really is in
+            // that hand (Cleaning Core or Scrub Brush).
+            let mainHasTool = false
+            try {
+                const mainStack = player.getMainHandItem()
+                mainHasTool = isHoldingCore(mainStack) || isHoldingBrush(mainStack)
+            } catch (e) {
+                mainHasTool = true
+            }
+            if (!mainHasTool) {
+                return
+            }
+        } else if (handIsMain === false) {
+            // Off-hand dispatch: act only if the Core really is in that hand.
+            let offHasCore = false
+            try {
+                offHasCore = isHoldingCore(player.getOffHandItem())
+            } catch (e) {
+                try {
+                    offHasCore = isHoldingCore(player.getOffhandItem())
+                } catch (e2) {
+                    offHasCore = true
+                }
+            }
+            if (!offHasCore) {
+                return
+            }
+        }
+
+        // Final sanity check: something that can clean must actually be held.
+        // (The per-hand checks above already enforce this when the hand is
+        // known; this covers a KubeJS build that does not expose event.hand.)
+        if (!holdsCleaningTool(player)) {
             return
         }
 
@@ -274,8 +423,16 @@ JUNK_BLOCK_IDS.forEach(id => {
             }
         } catch (e) {
         }
+        // The sweep is a Cleaning Core feature only - the cheap Scrub Brush
+        // cleans one block per click and nothing else.
+        let sweeping = false
         try {
-            if (targets.length > 0 && isSneaking(player)) {
+            sweeping = isSneaking(player) && holdsCoreTool(player)
+        } catch (e) {
+            sweeping = false
+        }
+        try {
+            if (targets.length > 0 && sweeping) {
                 SWEEP_OFFSETS.forEach(offset => {
                     const neighbour = event.block.offset(offset[0], 0, offset[1])
                     if (isJunkBlock(neighbour)) {
@@ -331,12 +488,28 @@ JUNK_BLOCK_IDS.forEach(id => {
             })
         }
 
-        // A little feedback so operators know the core did its job. Feedback is
+        // A Scrub Brush wears out: every use costs one point of durability,
+        // and it breaks (vanishes) once the last point is spent. The Cleaning
+        // Core never wears out. Durability is applied here, at click time, so
+        // one click = one use even though the block edit lands a tick later.
+        let usingBrush = false
+        try {
+            usingBrush = isHoldingBrush(player.getMainHandItem())
+        } catch (e) {
+            usingBrush = false
+        }
+        if (usingBrush) {
+            wearBrush(player)
+        }
+
+        // A little feedback so operators know the tool did its job. Feedback is
         // cosmetic - never let it break the cleaning mechanic. Counted from the
         // queued targets so the message matches what is about to be cleaned.
         try {
             if (targets.length > 1) {
                 player.tell(Text.green('The Cleaning Core sweeps ' + targets.length + ' blocks of junk!'))
+            } else if (usingBrush) {
+                player.tell(Text.green('The Scrub Brush scrubs the junk away.'))
             } else {
                 player.tell(Text.green('The Cleaning Core purifies the junk!'))
             }

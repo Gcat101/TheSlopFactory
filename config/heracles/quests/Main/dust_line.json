@@ -20,7 +20,8 @@
   },
   "settings": {},
   "dependencies": [
-    "junk_dust"
+    "junk_dust",
+    "junk_smelter"
   ],
   "tasks": {
     "crusher": {

@@ -34,4 +34,14 @@ StartupEvents.registry('item', event => {
         .texture('kubejs:item/junk_dust')
         .tooltip('Grinding junk down is messy work, but it goes a long way.')
         .displayName('Junk Dust')
+
+    // A mid-game cleaning tool: weaker than the Cleaning Core (a single block
+    // per click, never sweeps) but far cheaper to make, so an operator can
+    // start clearing ground before the Core is affordable. Like the Core, it
+    // erases junk on right-click and drops a speck of Junk Dust.
+    event.create('scrub_brush')
+        .texture('kubejs:item/scrub_brush')
+        .tooltip('Right-click junk to scrub it away. No sweep - build a Cleaning Core for that.')
+        .displayName('Scrub Brush')
+        .maxDamage(24)
 })

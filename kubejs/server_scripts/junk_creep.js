@@ -160,7 +160,23 @@ ServerEvents.customCommand('slopfactory_cleannear', event => {
     }
 })
 
+// Escalation: the longer a world has been running, the harder the Creep
+// pushes back. Every ESCALATION_TICKS of server uptime the creep deposits one
+// extra block per cycle, up to CREEP_MAX_BLOCKS_PER_TICK. This keeps the
+// mid/late game from going quiet once the player automates - there is always
+// more junk to feed the Slop Factory.
+const ESCALATION_TICKS = 24000       // one Minecraft day = one tier up
+const CREEP_MAX_BLOCKS_PER_TICK = 6
+
 let creepTick = 0
+
+// How many blocks the Creep lays down per cycle right now. Starts at the
+// baseline (CREEP_BLOCKS_PER_TICK) and steps up once per in-game day, capped.
+function creepBlocksPerCycle() {
+    const tiers = Math.floor(creepTick / ESCALATION_TICKS)
+    const scaled = CREEP_BLOCKS_PER_TICK + tiers
+    return scaled > CREEP_MAX_BLOCKS_PER_TICK ? CREEP_MAX_BLOCKS_PER_TICK : scaled
+}
 
 ServerEvents.tick(event => {
     creepTick++
@@ -173,6 +189,8 @@ ServerEvents.tick(event => {
         return
     }
 
+    const blocksPerCycle = creepBlocksPerCycle()
+
     const players = server.players
     players.forEach(player => {
         const level = player.level
@@ -180,7 +198,7 @@ ServerEvents.tick(event => {
             return
         }
 
-        for (let i = 0; i < CREEP_BLOCKS_PER_TICK; i++) {
+        for (let i = 0; i < blocksPerCycle; i++) {
             for (let attempt = 0; attempt < CREEP_ATTEMPTS_PER_BLOCK; attempt++) {
                 if (tryPlaceJunk(level, player)) {
                     break
@@ -246,6 +264,24 @@ ServerEvents.customCommand('slopfactory_scan', event => {
 
     try {
         player.tell(Text.green('Dirty 16x16 columns around you: ' + dirty + ' (dirtiest has ' + worst + ' junk blocks)'))
+    } catch (e) {
+    }
+})
+
+// Operator quality-of-life: `/kubejs custom_command slopfactory_creep`
+// reports how hard the Creep is currently pressing: the escalation tier and
+// how many blocks it deposits per cycle. Read-only.
+ServerEvents.customCommand('slopfactory_creep', event => {
+    const player = event.entity
+    if (player == null || !player.isPlayer()) {
+        return
+    }
+
+    const tier = Math.floor(creepTick / ESCALATION_TICKS)
+    const perCycle = creepBlocksPerCycle()
+
+    try {
+        player.tell(Text.green('Junk Creep: tier ' + tier + ' - ' + perCycle + ' blocks per cycle'))
     } catch (e) {
     }
 })

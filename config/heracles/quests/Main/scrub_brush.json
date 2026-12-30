@@ -1,0 +1,52 @@
+{
+  "display": {
+    "icon": {
+      "type": "heracles:item",
+      "item": "kubejs:scrub_brush"
+    },
+    "icon_background": "heracles:textures/gui/quest_backgrounds/default.png",
+    "title": "Scrub Brush",
+    "subtitle": "Start cleaning before you can afford a Core.",
+    "description": [
+      "The Cleaning Core is the endgame tool, but it needs Refined Alloy - and that means a full refinery chain first.",
+      "The Scrub Brush is the cheap alternative: two sticks and one Purified Scrap, made in a crafting grid. Right-click junk with it to scrub a single block away and leave a speck of Junk Dust behind.",
+      "It has no sweep and wears out after 24 uses, so it is a stepping stone rather than a replacement - but it lets you start cleaning the world as soon as your first batch of Purified Scrap is ready."
+    ],
+    "groups": {
+      "Main": {
+        "position": [
+          2,
+          1
+        ]
+      }
+    }
+  },
+  "settings": {},
+  "dependencies": [
+    "junk_collector"
+  ],
+  "tasks": {
+    "brush": {
+      "type": "heracles:item",
+      "title": "Craft a Scrub Brush",
+      "icon": {
+        "type": "heracles:item",
+        "item": "kubejs:scrub_brush"
+      },
+      "item": "kubejs:scrub_brush",
+      "amount": 1
+    }
+  },
+  "rewards": {
+    "xp": {
+      "type": "heracles:xp",
+      "title": "Progress",
+      "icon": {
+        "type": "heracles:item",
+        "item": "minecraft:experience_bottle"
+      },
+      "xptype": "POINTS",
+      "amount": 90
+    }
+  }
+}

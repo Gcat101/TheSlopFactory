@@ -61,6 +61,24 @@ ServerEvents.recipes(event => {
     })).id('kubejs:craft_operators_manual')
 
     // ---------------------------------------------------------------------
+    // The Scrub Brush - the cheap, early cleaning tool
+    //
+    // Deliberately made from two sticks and one Purified Scrap - the first
+    // thing the refinery produces - so an operator can start scrubbing junk by
+    // hand before they can afford a Cleaning Core. It cleans one block per
+    // click (no sweep) and wears out after 24 uses, so it is a stepping stone,
+    // not a replacement: the Core stays the endgame tool.
+    // ---------------------------------------------------------------------
+    event.shaped('kubejs:scrub_brush', [
+        ' S ',
+        ' S ',
+        ' P '
+    ], {
+        S: 'minecraft:stick',
+        P: 'kubejs:purified_scrap'
+    }).id('kubejs:craft_scrub_brush')
+
+    // ---------------------------------------------------------------------
     // STEP 4 - Refined Alloy -> Cleaning Core (shaped assembly)
     // ---------------------------------------------------------------------
     event.shaped('kubejs:cleaning_core', [
