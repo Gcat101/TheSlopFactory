@@ -1,0 +1,53 @@
+{
+  "display": {
+    "icon": {
+      "type": "heracles:item",
+      "item": "kubejs:junk_dust"
+    },
+    "icon_background": "heracles:textures/gui/quest_backgrounds/default.png",
+    "title": "A Cleaner World",
+    "subtitle": "Purify junk by hand with the Core.",
+    "description": [
+      "Wander the world with a Cleaning Core and clear the junk you find.",
+      "Every block the Core purifies leaves a speck of Junk Dust behind - use the sneaking sweep to clear a 3x3 patch at a time.",
+      "Put that dust to work: collect 16 Junk Dust and the factory has its first real feed-stock."
+    ],
+    "groups": {
+      "Main": {
+        "position": [
+          -2,
+          3
+        ]
+      }
+    }
+  },
+  "settings": {},
+  "dependencies": [
+    "purify_world"
+  ],
+  "tasks": {
+    "dust": {
+      "type": "heracles:item",
+      "title": "Collect 16 Junk Dust",
+      "icon": {
+        "type": "heracles:item",
+        "item": "kubejs:junk_dust"
+      },
+      "item": "kubejs:junk_dust",
+      "amount": 16,
+      "collection": "AUTOMATIC"
+    }
+  },
+  "rewards": {
+    "xp": {
+      "type": "heracles:xp",
+      "title": "Progress",
+      "icon": {
+        "type": "heracles:item",
+        "item": "minecraft:experience_bottle"
+      },
+      "xptype": "POINTS",
+      "amount": 180
+    }
+  }
+}

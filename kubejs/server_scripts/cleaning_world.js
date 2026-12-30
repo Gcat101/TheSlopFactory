@@ -156,6 +156,47 @@ const SWEEP_OFFSETS = [
 //
 // Both hands are checked: the tool should work whether the Core is held in the
 // main hand or the off hand.
+//
+// The accessor names are easy to get wrong: KubeJS exposes
+// `player.getMainHandItem()` and `player.getOffHandItem()` (capital H, from
+// LivingEntityKJS). A misspelled off-hand call throws, and because the check
+// below is wrapped in try/catch that would silently disable the off-hand tool
+// instead of breaking loudly. So both spellings are tried in turn, and the
+// tool keeps working whichever name the running KubeJS build exposes.
+const CORE_ITEM_ID = 'kubejs:cleaning_core'
+
+function isHoldingCore(stack) {
+    try {
+        return stack != null && String(stack.id) === CORE_ITEM_ID
+    } catch (e) {
+        return false
+    }
+}
+
+// True when the operator is holding a Cleaning Core in the main hand or the
+// off hand (or both).
+function holdsCore(player) {
+    try {
+        if (isHoldingCore(player.getMainHandItem())) {
+            return true
+        }
+    } catch (e) {
+    }
+    try {
+        if (isHoldingCore(player.getOffHandItem())) {
+            return true
+        }
+    } catch (e) {
+    }
+    try {
+        if (isHoldingCore(player.getOffhandItem())) {
+            return true
+        }
+    } catch (e) {
+    }
+    return false
+}
+
 JUNK_BLOCK_IDS.forEach(id => {
     BlockEvents.rightClicked(id, event => {
         const player = event.player
@@ -165,17 +206,7 @@ JUNK_BLOCK_IDS.forEach(id => {
         }
 
         // Is a Cleaning Core held in either hand?
-        let hasCore = false
-        try {
-            const mainHand = player.getMainHandItem()
-            const offHand = player.getOffhandItem()
-            hasCore = (mainHand != null && String(mainHand.id) === 'kubejs:cleaning_core') ||
-                (offHand != null && String(offHand.id) === 'kubejs:cleaning_core')
-        } catch (e) {
-            hasCore = false
-        }
-
-        if (!hasCore) {
+        if (!holdsCore(player)) {
             return
         }
 

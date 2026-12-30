@@ -189,3 +189,63 @@ ServerEvents.tick(event => {
         }
     })
 })
+
+// Operator quality-of-life: `/kubejs custom_command slopfactory_scan`
+// reports how many of the 16x16 columns near the player still hold junk, and
+// how bad the dirtiest one is. It uses the same shared junk list as the Creep
+// and the Cleaning Core, and is read-only: it never changes the world.
+// KubeJS's custom command argument is a single word, so the scan radius is
+// fixed - the chunk the player stands in plus its eight neighbours, and only
+// the slice of height the player can see (16 blocks up, 8 down), which keeps
+// the command cheap enough to run from chat.
+ServerEvents.customCommand('slopfactory_scan', event => {
+    const player = event.entity
+    if (player == null || !player.isPlayer()) {
+        return
+    }
+
+    const level = player.level
+    const junk = junkIds()
+    const px = Math.floor(player.x)
+    const py = Math.floor(player.y)
+    const pz = Math.floor(player.z)
+    const CHUNK = 16
+
+    // The chunk cell the player is standing in, in chunk coordinates.
+    const centreX = Math.floor(px / CHUNK)
+    const centreZ = Math.floor(pz / CHUNK)
+
+    let dirty = 0
+    let worst = 0
+
+    for (let cx = centreX - 1; cx <= centreX + 1; cx++) {
+        for (let cz = centreZ - 1; cz <= centreZ + 1; cz++) {
+            let found = 0
+            const baseX = cx * CHUNK
+            const baseZ = cz * CHUNK
+
+            for (let dx = 0; dx < CHUNK; dx++) {
+                for (let dz = 0; dz < CHUNK; dz++) {
+                    for (let dy = -8; dy <= 16; dy++) {
+                        const id = level.getBlock(baseX + dx, py + dy, baseZ + dz).getId()
+                        if (junk.indexOf(id) !== -1) {
+                            found++
+                        }
+                    }
+                }
+            }
+
+            if (found > 0) {
+                dirty++
+                if (found > worst) {
+                    worst = found
+                }
+            }
+        }
+    }
+
+    try {
+        player.tell(Text.green('Dirty 16x16 columns around you: ' + dirty + ' (dirtiest has ' + worst + ' junk blocks)'))
+    } catch (e) {
+    }
+})
