@@ -5,20 +5,40 @@
 // All custom items live under the `kubejs:` namespace (KubeJS auto-namespaces
 // anything registered through StartupEvents.registry).
 
-// A unified item tag for every block that counts as "world junk".
+// A unified set of "world junk" blocks: the common debris that clutters every
+// biome. We register BOTH an item tag (for crafting) and a block tag (for the
+// in-world cleaning mechanic) so the two sides of the loop stay in sync.
+const JUNK_BLOCKS = [
+    'minecraft:cobblestone',
+    'minecraft:mossy_cobblestone',
+    'minecraft:stone',
+    'minecraft:granite',
+    'minecraft:diorite',
+    'minecraft:andesite',
+    'minecraft:gravel',
+    'minecraft:dirt',
+    'minecraft:coarse_dirt',
+    'minecraft:sand',
+    'minecraft:red_sand',
+    'minecraft:clay',
+    'minecraft:netherrack',
+    'minecraft:end_stone',
+    'minecraft:deepslate',
+    'minecraft:cobbled_deepslate',
+    'minecraft:tuff',
+    'minecraft:calcite',
+    'minecraft:soul_sand',
+    'minecraft:soul_soil',
+    'minecraft:basalt',
+    'minecraft:blackstone'
+]
+
 ServerEvents.tags('item', event => {
-    event.add('c:junk_blocks', [
-        'minecraft:cobblestone',
-        'minecraft:mossy_cobblestone',
-        'minecraft:gravel',
-        'minecraft:dirt',
-        'minecraft:coarse_dirt',
-        'minecraft:sand',
-        'minecraft:red_sand',
-        'minecraft:clay',
-        'minecraft:netherrack',
-        'minecraft:end_stone'
-    ])
+    event.add('c:junk_blocks', JUNK_BLOCKS)
+})
+
+ServerEvents.tags('block', event => {
+    event.add('c:junk_blocks', JUNK_BLOCKS)
 })
 
 ServerEvents.recipes(event => {
@@ -88,4 +108,37 @@ ServerEvents.recipes(event => {
         input: { ingredient: { item: 'kubejs:compressed_junk' } },
         output: { item: 'kubejs:purified_scrap', count: 2 }
     }).id('kubejs:enrich_purify_scrap')
+
+    // ---------------------------------------------------------------------
+    // Botania integration - the magical purification route
+    // Mana is a natural cleansing force: a Mana Pool can wash Compressed Junk
+    // straight into Purified Scrap without a water bucket. This gives Botania
+    // a real place in the expert chain for players who prefer magic to machines.
+    // ---------------------------------------------------------------------
+    // Mana Pool: Compressed Junk -> 2 Purified Scrap.
+    event.custom({
+        type: 'botania:mana_infusion',
+        input: { item: 'kubejs:compressed_junk' },
+        mana: 1200,
+        output: { item: 'kubejs:purified_scrap', count: 2 }
+    }).id('kubejs:mana_purify_scrap')
+
+    // Alchemy Catalyst: turn Purified Scrap directly into Refined Alloy with mana
+    // instead of a furnace, completing an entirely magic-driven refinement path.
+    event.custom({
+        type: 'botania:mana_infusion',
+        catalyst: { type: 'block', block: 'botania:alchemy_catalyst' },
+        input: { item: 'kubejs:purified_scrap' },
+        mana: 2400,
+        output: { item: 'kubejs:refined_alloy' }
+    }).id('kubejs:mana_alloy')
+
+    // Mekanism Crusher: grind Compressed Junk back apart. While technically a
+    // step backwards from compression, crushing scrap liberates extra material
+    // and gives the Crusher a niche in the wider refinement ecosystem.
+    event.custom({
+        type: 'mekanism:crushing',
+        input: { ingredient: { item: 'kubejs:compressed_junk' } },
+        output: { item: 'kubejs:purified_scrap' }
+    }).id('kubejs:crush_compressed_junk')
 })

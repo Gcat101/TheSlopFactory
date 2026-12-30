@@ -10,7 +10,7 @@
     "description": [
       "The Cleaning Core is the master tool of the Slop Factory.",
       "Assemble it from Refined Alloy, Amethyst Shards and Copper.",
-      "Each Cleaning Core marks a region of the world as purified."
+      "Right-click any junk block (cobblestone, dirt, sand and the rest) while holding a Cleaning Core to purify it, erasing the junk from the world."
     ],
     "groups": {
       "Main": {

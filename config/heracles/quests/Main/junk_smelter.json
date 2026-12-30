@@ -10,7 +10,7 @@
     "description": [
       "Wash your Compressed Junk with water to produce Purified Scrap.",
       "Combine 2 Compressed Junk with a water bucket (the bucket is returned).",
-      "Then smelt the Purified Scrap into Refined Alloy."
+      "Then smelt the Purified Scrap into Refined Alloy - or drop it into a Botania Mana Pool under an Alchemy Catalyst for a magic-fueled route."
     ],
     "groups": {
       "Main": {
