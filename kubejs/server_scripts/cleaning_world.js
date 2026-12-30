@@ -93,12 +93,37 @@ function isSneaking(player) {
     return false
 }
 
+// The live id of the block at this BlockContainerJS, read straight from the
+// level instead of the object's cached state. A BlockContainerJS caches the
+// BlockState the first time it is read, so an object captured during the
+// right-click event would still report junk after another purge (or the player)
+// already turned that position to air. Purging on that stale view would erase
+// nothing yet still drop a second Junk Dust. Falls back to the cached id if the
+// live read fails.
+function liveBlockId(block) {
+    try {
+        const id = block.level.getBlock(block.pos).getId()
+        if (id != null) {
+            return String(id)
+        }
+    } catch (e) {
+    }
+    try {
+        return String(block.getId())
+    } catch (e) {
+        return ''
+    }
+}
+
 // Purify a single junk block: erase it to air, drop one speck of Junk Dust and
 // bump the operator's purification counter. Returns true when the block was
 // actually junk and got purified. Every step is individually guarded - none of
 // the effects may ever stop the block from being cleaned.
 function purifyBlock(block, player) {
-    if (block == null || !isJunkBlock(block)) {
+    if (block == null) {
+        return false
+    }
+    if (JUNK_BLOCK_IDS.indexOf(liveBlockId(block)) === -1) {
         return false
     }
 
@@ -207,6 +232,33 @@ JUNK_BLOCK_IDS.forEach(id => {
 
         // Is a Cleaning Core held in either hand?
         if (!holdsCore(player)) {
+            return
+        }
+
+        // Only act on ONE of the two hand events Forge fires for a single
+        // right-click. Forge dispatches PlayerInteractEvent.RightClickBlock for
+        // the main hand and then again for the off hand whenever the first one
+        // was not cancelled, and KubeJS forwards both to BlockEvents.rightClicked.
+        // Because the erase is deferred a tick (so the Purify the World quest
+        // still sees the junk), both dispatches would queue the very same blocks
+        // and each one would purify them again on the next tick - dropping two
+        // Junk Dust per block and bumping the purified counter twice. holdsCore()
+        // already looks at both hands, so acting only on the main-hand event
+        // still works for a Core held in the off hand.
+        let handId = null
+        try {
+            const hand = event.hand
+            if (hand != null) {
+                try {
+                    handId = String(hand.name())
+                } catch (e2) {
+                    handId = String(hand)
+                }
+            }
+        } catch (e) {
+            handId = null
+        }
+        if (handId != null && handId.toLowerCase().indexOf('main') === -1) {
             return
         }
 

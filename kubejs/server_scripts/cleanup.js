@@ -166,8 +166,9 @@ ServerEvents.recipes(event => {
     // Junk Dust: 4 junk blocks per dust. A Crusher fed raw junk blocks at
     // 4 blocks -> 1 Junk Dust runs at exactly the same rate, so the world's
     // junk can be fed straight into a machine line with no crafting step.
-    // This is the automation milestone: point a Crusher at a Junk Tank filled
-    // from the world and the factory drinks it dry.
+    // This is the automation milestone: point a Crusher at a chest full of
+    // cobblestone-and-friends (or a hopper line off your junk storage) and the
+    // factory drinks it dry.
     // ---------------------------------------------------------------------
     event.custom({
         type: 'mekanism:crushing',

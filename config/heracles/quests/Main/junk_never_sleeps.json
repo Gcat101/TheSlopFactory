@@ -1,0 +1,52 @@
+{
+  "display": {
+    "icon": {
+      "type": "heracles:item",
+      "item": "kubejs:junk_dust"
+    },
+    "icon_background": "heracles:textures/gui/quest_backgrounds/default.png",
+    "title": "Junk Never Sleeps",
+    "subtitle": "Keep the factory fed. Forever.",
+    "description": [
+      "The world does not stay clean: the junk Creep keeps depositing fresh blocks near you, and the Factory always wants feed-stock.",
+      "This quest is repeatable. Hand in 64 Junk Dust again and again - every batch is another round of the Slop Factory grinding the world down to air.",
+      "Claim the reward, then take the quest again. There is always more junk."
+    ],
+    "groups": {
+      "Main": {
+        "position": [2, 3]
+      }
+    }
+  },
+  "settings": {
+    "repeatable": true
+  },
+  "dependencies": [
+    "world_cleaner"
+  ],
+  "tasks": {
+    "dust": {
+      "type": "heracles:item",
+      "title": "Hand in 64 Junk Dust",
+      "icon": {
+        "type": "heracles:item",
+        "item": "kubejs:junk_dust"
+      },
+      "item": "kubejs:junk_dust",
+      "amount": 64,
+      "collection": "CONSUME"
+    }
+  },
+  "rewards": {
+    "xp": {
+      "type": "heracles:xp",
+      "title": "Progress",
+      "icon": {
+        "type": "heracles:item",
+        "item": "minecraft:experience_bottle"
+      },
+      "xptype": "POINTS",
+      "amount": 350
+    }
+  }
+}
