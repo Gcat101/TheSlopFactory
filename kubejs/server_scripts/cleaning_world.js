@@ -48,6 +48,17 @@ ServerEvents.tags('block', event => {
     event.add('c:junk_blocks', JUNK_BLOCK_IDS)
 })
 
+// Same list under the Forge-style `forge:junk_blocks` name so other mods'
+// recipe/tag browsers (JEI, Mekanism) and any tag lookup that prefers the
+// forge namespace resolve the same blocks.
+ServerEvents.tags('item', event => {
+    event.add('forge:junk_blocks', JUNK_BLOCK_IDS)
+})
+
+ServerEvents.tags('block', event => {
+    event.add('forge:junk_blocks', JUNK_BLOCK_IDS)
+})
+
 // NOTE (1): BlockEvents.rightClicked's filter is transformed into a Block via
 // BlockWrapper.getBlock(), which only accepts real registry ids - a `#tag`
 // string resolves to null, so tag filters never fire. Hence one listener per

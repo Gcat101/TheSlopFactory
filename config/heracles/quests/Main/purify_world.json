@@ -1,0 +1,51 @@
+{
+  "display": {
+    "icon": {
+      "type": "heracles:item",
+      "item": "kubejs:cleaning_core"
+    },
+    "icon_background": "heracles:textures/gui/quest_backgrounds/default.png",
+    "title": "Purify the World",
+    "subtitle": "Hand-purify junk with the Cleaning Core.",
+    "description": [
+      "Hold your Cleaning Core and right-click junk blocks in the world to erase them.",
+      "Each purified block leaves a speck of Junk Dust behind - so wandering and cleaning feeds the factory.",
+      "This is the literal goal of the Slop Factory: leave no junk behind."
+    ],
+    "groups": {
+      "Main": {
+        "position": [
+          -1,
+          3
+        ]
+      }
+    }
+  },
+  "settings": {},
+  "dependencies": [
+    "cleaning_core"
+  ],
+  "tasks": {
+    "purify": {
+      "type": "heracles:item_interaction",
+      "title": "Right-click with the Cleaning Core",
+      "icon": {
+        "type": "heracles:item",
+        "item": "kubejs:cleaning_core"
+      },
+      "item": "kubejs:cleaning_core"
+    }
+  },
+  "rewards": {
+    "xp": {
+      "type": "heracles:xp",
+      "title": "Progress",
+      "icon": {
+        "type": "heracles:item",
+        "item": "minecraft:experience_bottle"
+      },
+      "xptype": "POINTS",
+      "amount": 150
+    }
+  }
+}

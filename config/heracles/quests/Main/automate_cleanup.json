@@ -20,7 +20,8 @@
   },
   "settings": {},
   "dependencies": [
-    "cleaning_core"
+    "cleaning_core",
+    "purify_world"
   ],
   "tasks": {
     "enricher": {

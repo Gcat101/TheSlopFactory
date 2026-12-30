@@ -26,33 +26,21 @@ const CREEP_RADIUS = 16
 
 // Blocks that make good ground for junk to appear on. Kept to natural surface
 // blocks so the creep never buries a player's build or a machine: it only
-// lands on grass/dirt/stone/sand/gravel/snow and their families.
+// lands on clean natural ground and their families.
 //
 // On top of the ground whitelist, placement requires skylight above the spot
 // (see tryPlaceJunk), so a stone or dirt floor inside a roofed base is safe.
+//
+// NOTE: only CLEAN ground belongs here. Blocks that are themselves junk
+// (stone, dirt, sand, gravel, ...) are deliberately NOT in this list, so the
+// creep never stacks junk on top of junk. grass_block, podzol, mycelium,
+// rooted_dirt and snow_block are clean surfaces, so junk can appear on them.
 const GROUND_IDS = [
     'minecraft:grass_block',
-    'minecraft:dirt',
-    'minecraft:coarse_dirt',
     'minecraft:rooted_dirt',
     'minecraft:podzol',
     'minecraft:mycelium',
-    'minecraft:stone',
-    'minecraft:granite',
-    'minecraft:diorite',
-    'minecraft:andesite',
-    'minecraft:deepslate',
-    'minecraft:tuff',
-    'minecraft:calcite',
-    'minecraft:sand',
-    'minecraft:red_sand',
-    'minecraft:gravel',
-    'minecraft:clay',
-    'minecraft:snow_block',
-    'minecraft:basalt',
-    'minecraft:blackstone',
-    'minecraft:netherrack',
-    'minecraft:end_stone'
+    'minecraft:snow_block'
 ]
 
 function isGround(id) {
@@ -89,6 +77,13 @@ function tryPlaceJunk(level, player) {
     const x = Math.floor(player.x) + dx
     const z = Math.floor(player.z) + dz
 
+    // Only the overworld creep: the nether has no sky light so nothing would
+    // ever pass the skylight check, and the end's floor is end_stone (which is
+    // junk itself, so stacking junk on it would just hide the problem).
+    if (!level.isOverworld()) {
+        return false
+    }
+
     // Search downwards from a little above the player for the first ground
     // block, then place the junk on top of it.
     const top = Math.floor(player.y) + 6
@@ -97,7 +92,13 @@ function tryPlaceJunk(level, player) {
         const ground = level.getBlock(x, y, z)
         const above = level.getBlock(x, y + 1, z)
 
-        if (isGround(ground.getId()) && above.getId() === 'minecraft:air' && above.getCanSeeSky()) {
+        // Only clutter clean natural ground: GROUND_IDS holds no junk blocks,
+        // so a junk block can never be the surface another junk block lands on.
+        if (!isGround(ground.getId())) {
+            continue
+        }
+
+        if (above.getId() === 'minecraft:air' && above.getCanSeeSky()) {
             above.set(randomJunkId())
             return true
         }
@@ -105,6 +106,39 @@ function tryPlaceJunk(level, player) {
 
     return false
 }
+
+// Operator quality-of-life: `/kubejs custom_command slopfactory_cleannear`
+// scans a small 16x16x8 cube around the player for junk blocks and reports
+// how many are inside it. Handy for checking a base boundary before building
+// and for finding the last stragglers the Creep left behind. Read-only: it
+// never changes the world. KubeJS's custom command argument is a single word,
+// so the scan radius is fixed (8 blocks horizontally, 4 vertically).
+ServerEvents.customCommand('slopfactory_cleannear', event => {
+    const player = event.entity
+    if (player == null || !player.isPlayer()) {
+        return
+    }
+
+    const level = player.level
+    const junk = junkIds()
+    const px = Math.floor(player.x)
+    const py = Math.floor(player.y)
+    const pz = Math.floor(player.z)
+    let found = 0
+
+    for (let dx = -8; dx <= 8; dx++) {
+        for (let dy = -4; dy <= 4; dy++) {
+            for (let dz = -8; dz <= 8; dz++) {
+                const id = level.getBlock(px + dx, py + dy, pz + dz).getId()
+                if (junk.indexOf(id) !== -1) {
+                    found++
+                }
+            }
+        }
+    }
+
+    player.tell(Text.green('Junk blocks within 8 blocks: ' + found))
+})
 
 let creepTick = 0
 
