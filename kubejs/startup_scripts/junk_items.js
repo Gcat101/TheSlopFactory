@@ -5,18 +5,22 @@
 StartupEvents.registry('item', event => {
     // Raw junk artifacts that drop from "junk" sources and are refined into useful goods.
     event.create('compressed_junk')
-        .displayName('Compressed Junk')
         .texture('kubejs:item/compressed_junk')
+        .tooltip('Eight junk blocks squashed into one tidy lump.')
+        .displayName('Compressed Junk')
 
     event.create('purified_scrap')
-        .displayName('Purified Scrap')
         .texture('kubejs:item/purified_scrap')
+        .tooltip('Washed clean. Smelt or infuse it into Refined Alloy.')
+        .displayName('Purified Scrap')
 
     event.create('refined_alloy')
-        .displayName('Refined Alloy')
         .texture('kubejs:item/refined_alloy')
+        .tooltip('The gleaming heart of the Slop Factory.')
+        .displayName('Refined Alloy')
 
     event.create('cleaning_core')
-        .displayName('Cleaning Core')
         .texture('kubejs:item/cleaning_core')
+        .tooltip('Right-click junk blocks to erase them from the world.')
+        .displayName('Cleaning Core')
 })

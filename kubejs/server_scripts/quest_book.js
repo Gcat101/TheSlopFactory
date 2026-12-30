@@ -8,7 +8,10 @@ PlayerEvents.loggedIn(event => {
     const player = event.player
 
     // Skip if this player has already received their quest book.
-    if (player.persistentData.slopFactoryQuestBookGranted === true) {
+    // NOTE: persistentData values come back as NBT numbers (Java Bytes), so
+    // compare loosely/against a truthy number instead of `=== true`, otherwise
+    // the book would be re-granted on every login.
+    if (player.persistentData.slopFactoryQuestBookGranted) {
         return
     }
 

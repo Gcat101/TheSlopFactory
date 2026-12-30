@@ -9,7 +9,8 @@
     "subtitle": "Restore the world to its natural beauty.",
     "description": [
       "The ultimate goal of the Slop Factory: leave no junk behind.",
-      "Process 64 Compressed Junk in total to prove the world is clean.",
+      "Refine a full stack's worth of Purified Scrap - 64 pieces - to prove the world is clean.",
+      "Scale your factory up with Mekanism and Botania until the junk is gone for good.",
       "Congratulations, operator. The world thanks you."
     ],
     "groups": {
@@ -25,14 +26,13 @@
   "tasks": {
     "clean_world": {
       "type": "heracles:item",
-      "title": "Process 64 Compressed Junk",
+      "title": "Refine 64 Purified Scrap",
       "icon": {
         "type": "heracles:item",
-        "item": "kubejs:compressed_junk"
+        "item": "kubejs:purified_scrap"
       },
-      "item": "kubejs:compressed_junk",
-      "amount": 64,
-      "collection": "manual"
+      "item": "kubejs:purified_scrap",
+      "amount": 64
     }
   },
   "rewards": {
