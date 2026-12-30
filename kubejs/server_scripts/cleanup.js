@@ -45,6 +45,14 @@ ServerEvents.recipes(event => {
         .id('kubejs:blast_refined_alloy')
 
     // ---------------------------------------------------------------------
+    // The Operator's Manual - a Patchouli guide, recoverable if lost
+    // ---------------------------------------------------------------------
+    event.shapeless('patchouli:guide_book {book:"kubejs:operators_manual"}', [
+        'minecraft:book',
+        'kubejs:compressed_junk'
+    ]).id('kubejs:craft_operators_manual')
+
+    // ---------------------------------------------------------------------
     // STEP 4 - Refined Alloy -> Cleaning Core (shaped assembly)
     // ---------------------------------------------------------------------
     event.shaped('kubejs:cleaning_core', [
@@ -137,11 +145,9 @@ ServerEvents.recipes(event => {
         output: { item: 'kubejs:junk_dust', count: 2 }
     }).id('kubejs:crush_compressed_junk')
 
-    // Mekanism Crusher: crush Junk Dust straight into Purified Scrap, so a
-    // fully automated line can skip the hand compression step entirely.
-    event.custom({
-        type: 'mekanism:crushing',
-        input: { amount: 2, ingredient: { item: 'kubejs:junk_dust' } },
-        output: { item: 'kubejs:purified_scrap' }
-    }).id('kubejs:crush_junk_dust')
+    // Deliberately NO Crushing recipe for Junk Dust: crushing Junk Dust back
+    // into Purified Scrap duplicated the Enrichment Chamber (enrich_junk_dust_scrap)
+    // and let a Crusher skip the compression step the quest tree depends on.
+    // The dust -> scrap step belongs to the Enrichment Chamber and the Mana Pool
+    // only, so each machine keeps a distinct role in the Slop Factory.
 })

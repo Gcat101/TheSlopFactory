@@ -1,0 +1,19 @@
+{
+  "name": "slopfactory.entry.junk_problem.name",
+  "category": "kubejs:process",
+  "icon": "minecraft:cobblestone",
+  "sortnum": 0,
+  "priority": true,
+  "pages": [
+    {
+      "type": "text",
+      "title": "slopfactory.entry.junk_problem.page0.title",
+      "text": "slopfactory.entry.junk_problem.page0.text"
+    },
+    {
+      "type": "text",
+      "title": "slopfactory.entry.junk_problem.page1.title",
+      "text": "slopfactory.entry.junk_problem.page1.text"
+    }
+  ]
+}

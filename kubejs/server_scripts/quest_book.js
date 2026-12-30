@@ -1,26 +1,53 @@
-// Slop Factory - Quest Book hand-out
-// Give every operator the Heracles quest book the first time they join, so the
-// guide to cleaning the world is always at hand. Granted only once per player,
-// tracked via persistent NBT so it survives logins and world restarts.
-// player.give drops the book at the player's feet if their inventory is full.
+// Slop Factory - Starter Reading Material
+// Give every operator the Heracles quest book and the Slop Factory Operator's
+// Manual (Patchouli) the first time they join, so the guide to cleaning the
+// world is always at hand. Granted only once per player, tracked via
+// persistent NBT so it survives logins and world restarts.
+// player.give drops the item at the player's feet if their inventory is full.
+
+// The two books handed out on first join. The manual is the deeper, in-world
+// explanation of the process; the quest book is the step-by-step checklist.
+const STARTER_BOOKS = ['heracles:quest_book', 'patchouli:guide_book']
 
 PlayerEvents.loggedIn(event => {
     const player = event.player
 
-    // Skip if this player has already received their quest book.
+    // Skip if this player has already received their starter books.
     // NOTE: persistentData values come back as NBT numbers (Java Bytes), so
     // compare loosely against a truthy number instead of `=== true`, otherwise
-    // the book would be re-granted on every login.
-    if (player.persistentData.slopFactoryQuestBookGranted) {
+    // the books would be re-granted on every login.
+    if (player.persistentData.slopFactoryStarterBooksGranted) {
         return
     }
 
-    // Only hand out the book if the item actually exists in this pack. Guarding
-    // here means a missing/renamed mod can never spam an error on every login.
-    if (!Item.exists('heracles:quest_book')) {
-        return
-    }
+    let grantedAny = false
 
-    player.give(Item.of('heracles:quest_book'))
-    player.persistentData.putBoolean('slopFactoryQuestBookGranted', true)
+    STARTER_BOOKS.forEach(id => {
+        // Only hand out a book if the item actually exists in this pack. Guarding
+        // here means a missing/renamed mod can never spam an error on every login.
+        if (!Item.exists(id)) {
+            return
+        }
+
+        // The Patchouli guide book is an empty shell until it is bound to a
+        // book id via its NBT - unbound it opens with an "invalid book" error.
+        // Bind it to our Operators Manual so it is actually readable.
+        let stack
+        if (id === 'patchouli:guide_book') {
+            // SNBT string syntax: '<id> {<nbt>}'. The space before the brace is
+            // required, and the book tag is a plain string value.
+            stack = Item.of('patchouli:guide_book {book:"kubejs:operators_manual"}')
+        } else {
+            stack = Item.of(id)
+        }
+
+        player.give(stack)
+        grantedAny = true
+    })
+
+    // Only mark as granted once something was actually handed out, so a pack
+    // that later re-adds a book still delivers it.
+    if (grantedAny) {
+        player.persistentData.putBoolean('slopFactoryStarterBooksGranted', true)
+    }
 })

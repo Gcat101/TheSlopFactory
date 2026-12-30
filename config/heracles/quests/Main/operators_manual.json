@@ -1,0 +1,50 @@
+{
+  "display": {
+    "icon": {
+      "type": "heracles:item",
+      "item": "kubejs:cleaning_core"
+    },
+    "icon_background": "heracles:textures/gui/quest_backgrounds/default.png",
+    "title": "The Operator's Manual",
+    "subtitle": "Read the manual.",
+    "description": [
+      "Every operator is issued a copy of the Slop Factory Operator's Manual - a Patchouli book that explains the full process: what counts as junk, how the refinement chain works, and how to automate it.",
+      "It is granted on first join alongside the quest book. If you lose it, a fresh copy can be crafted from a book and a Compressed Junk.",
+      "The quest book tracks your progress; the manual explains why each step matters."
+    ],
+    "groups": {
+      "Main": {
+        "position": [
+          1,
+          -1
+        ]
+      }
+    }
+  },
+  "settings": {},
+  "dependencies": [],
+  "tasks": {
+    "manual": {
+      "type": "heracles:item",
+      "title": "Open the Operator's Manual",
+      "icon": {
+        "type": "heracles:item",
+        "item": "patchouli:guide_book"
+      },
+      "item": "patchouli:guide_book",
+      "amount": 1
+    }
+  },
+  "rewards": {
+    "xp": {
+      "type": "heracles:xp",
+      "title": "Progress",
+      "icon": {
+        "type": "heracles:item",
+        "item": "minecraft:experience_bottle"
+      },
+      "xptype": "POINTS",
+      "amount": 30
+    }
+  }
+}

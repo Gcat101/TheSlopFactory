@@ -1,0 +1,18 @@
+{
+  "name": "slopfactory.entry.dust_line.name",
+  "category": "kubejs:process",
+  "icon": "kubejs:junk_dust",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "text",
+      "title": "slopfactory.entry.dust_line.page0.title",
+      "text": "slopfactory.entry.dust_line.page0.text"
+    },
+    {
+      "type": "text",
+      "title": "slopfactory.entry.dust_line.page1.title",
+      "text": "slopfactory.entry.dust_line.page1.text"
+    }
+  ]
+}

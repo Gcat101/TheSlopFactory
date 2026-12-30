@@ -71,6 +71,18 @@ JUNK_BLOCK_IDS.forEach(id => {
         // Erase the junk block, leaving clean air in its place.
         event.block.set('minecraft:air')
 
+        // Literal goal of the pack: the junk is GONE. No drops, no loot table -
+        // the block is wiped from the world, not mined.
+        //
+        // The purification still leaves something behind: a speck of Junk Dust
+        // (the raw feed-stock for the factory). This is the payoff for walking
+        // the world by hand early on, before Mekanism automates the same loop.
+        try {
+            event.block.popItem(Item.of('kubejs:junk_dust'))
+        } catch (e) {
+            // Purely a bonus - never let loot block the cleaning.
+        }
+
         // A little feedback so operators know the core did its job. Feedback is
         // cosmetic - never let it break the cleaning mechanic.
         try {

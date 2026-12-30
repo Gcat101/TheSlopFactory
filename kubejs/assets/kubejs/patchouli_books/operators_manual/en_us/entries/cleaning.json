@@ -1,0 +1,18 @@
+{
+  "name": "slopfactory.entry.cleaning.name",
+  "category": "kubejs:process",
+  "icon": "kubejs:cleaning_core",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "text",
+      "title": "slopfactory.entry.cleaning.page0.title",
+      "text": "slopfactory.entry.cleaning.page0.text"
+    },
+    {
+      "type": "text",
+      "title": "slopfactory.entry.cleaning.page1.title",
+      "text": "slopfactory.entry.cleaning.page1.text"
+    }
+  ]
+}

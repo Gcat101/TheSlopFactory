@@ -1,0 +1,12 @@
+{
+  "name": "slopfactory.manual.name",
+  "landing_text": "slopfactory.manual.landing",
+  "subtitle": "slopfactory.manual.subtitle",
+  "version": "1",
+  "book_texture": "patchouli:textures/gui/book_brown.png",
+  "use_blocky_font": false,
+  "i18n": true,
+  "show_progress": true,
+  "show_toasts": true,
+  "dont_generate_book": false
+}

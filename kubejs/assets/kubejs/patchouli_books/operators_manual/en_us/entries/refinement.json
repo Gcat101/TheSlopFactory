@@ -1,0 +1,23 @@
+{
+  "name": "slopfactory.entry.refinement.name",
+  "category": "kubejs:process",
+  "icon": "kubejs:purified_scrap",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "text",
+      "title": "slopfactory.entry.refinement.page0.title",
+      "text": "slopfactory.entry.refinement.page0.text"
+    },
+    {
+      "type": "crafting",
+      "recipe": "kubejs:craft_cleaning_core",
+      "text": "slopfactory.entry.refinement.page1.text"
+    },
+    {
+      "type": "text",
+      "title": "slopfactory.entry.refinement.page2.title",
+      "text": "slopfactory.entry.refinement.page2.text"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "slopfactory.category.process.name",
+  "description": "slopfactory.category.process.description",
+  "icon": "kubejs:cleaning_core",
+  "sortnum": 0
+}
