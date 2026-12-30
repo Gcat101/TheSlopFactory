@@ -24,9 +24,9 @@ const CREEP_ATTEMPTS_PER_BLOCK = 12
 // How far from the player (in blocks, horizontal) junk may appear.
 const CREEP_RADIUS = 16
 
-// Blocks that make good ground for junk to appear on. Kept to natural surface
-// blocks so the creep never buries a player's build or a machine: it only
-// lands on clean natural ground and their families.
+// Blocks that make good ground for junk to appear on. Kept to clean natural
+// surface blocks so the creep never buries a player's build or a machine: it
+// only lands on clean natural ground and their families.
 //
 // On top of the ground whitelist, placement requires skylight above the spot
 // (see tryPlaceJunk), so a stone or dirt floor inside a roofed base is safe.
@@ -78,20 +78,20 @@ function randomJunkId() {
 // touched. Junk only appears on ground you can see the sky from - the same
 // exposed ground the manual promises.
 function tryPlaceJunk(level, player) {
+    // Only the overworld creep: the nether has no sky light so nothing would
+    // ever pass the skylight check, and the end's floor is end_stone (which is
+    // junk itself, so stacking junk on it would just hide the problem). The
+    // overworld check happens before anything else, so it is never a per-block
+    // cost in the other dimensions.
+    if (!level.isOverworld()) {
+        return false
+    }
+
     // Random horizontal offset around the player.
     const dx = Math.floor((Math.random() * 2 - 1) * CREEP_RADIUS)
     const dz = Math.floor((Math.random() * 2 - 1) * CREEP_RADIUS)
     const x = Math.floor(player.x) + dx
     const z = Math.floor(player.z) + dz
-
-    // Only the overworld creep: the nether has no sky light so nothing would
-    // ever pass the skylight check, and the end's floor is end_stone (which is
-    // junk itself, so stacking junk on it would just hide the problem). The
-    // overworld check happens before anything is read, so it is never a
-    // per-block cost in the other dimensions.
-    if (!level.isOverworld()) {
-        return false
-    }
 
     // Search downwards from a little above the player for the first ground
     // block, then place the junk on top of it.
@@ -101,14 +101,21 @@ function tryPlaceJunk(level, player) {
         const ground = level.getBlock(x, y, z)
         const above = level.getBlock(x, y + 1, z)
 
+        const groundId = ground.getId()
+        const aboveId = above.getId()
+
         // Only clutter clean natural ground: GROUND_IDS holds no junk blocks,
         // and isJunk() double-checks the shared junk list, so a junk block can
         // never be the surface another junk block lands on.
-        if (!isGround(ground.getId()) || isJunk(ground.getId())) {
+        if (!isGround(groundId) || isJunk(groundId)) {
             continue
         }
 
-        if (above.getId() === 'minecraft:air' && above.getCanSeeSky()) {
+        // Only onto open air, and only where the sky is visible - a roofed or
+        // underground floor has air above it but no sky light, so it is left
+        // alone. The isJunk(aboveId) check stops junk from being stuffed into
+        // an existing junk block's space (junk on junk), too.
+        if (aboveId === 'minecraft:air' && !isJunk(aboveId) && above.getCanSeeSky()) {
             above.set(randomJunkId())
             return true
         }
@@ -147,7 +154,10 @@ ServerEvents.customCommand('slopfactory_cleannear', event => {
         }
     }
 
-    player.tell(Text.green('Junk blocks within 8 blocks: ' + found))
+    try {
+        player.tell(Text.green('Junk blocks within 8 blocks: ' + found))
+    } catch (e) {
+    }
 })
 
 let creepTick = 0
@@ -158,7 +168,12 @@ ServerEvents.tick(event => {
         return
     }
 
-    const players = event.server.players
+    const server = event.server
+    if (server == null) {
+        return
+    }
+
+    const players = server.players
     players.forEach(player => {
         const level = player.level
         if (level == null) {

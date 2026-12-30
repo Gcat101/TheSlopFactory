@@ -62,27 +62,35 @@ ServerEvents.tags('block', event => {
     event.add('forge:junk_blocks', JUNK_BLOCK_IDS)
 })
 
-// NOTE (1): BlockEvents.rightClicked's filter is transformed into a Block via
-// BlockWrapper.getBlock(), which only accepts real registry ids - a `#tag`
-// string resolves to null, so tag filters never fire. Hence one listener per
-// junk block id, which is the documented, reliable pattern.
+// NOTE: One listener per junk block id. The rightClicked filter is transformed
+// into a Block via BlockWrapper.getBlock(), which only accepts real registry
+// ids - a `#tag` string resolves to null, so tag filters never fire. Building a
+// listener per id from the same list keeps the mechanic and the tags in sync.
 //
-// NOTE (2): event.cancel() throws an internal EventExit to short-circuit the
-// handler, so NOTHING after it runs. All work (block removal, feedback) must
-// therefore happen BEFORE cancel() is called.
+// event.cancel() throws an internal EventExit that KubeJS catches outside the
+// handler, so the callback is simply aborted at that point; all work happens
+// first and the cancel is the last statement.
 //
-// NOTE (3): event.item is the item in the hand that right-clicked. Both hands
-// can hold an item, and the tool should work in either hand, so we check both
-// hands for a Cleaning Core instead of trusting event.item alone.
+// Both hands are checked: the tool should work whether the Core is held in the
+// main hand or the off hand.
 JUNK_BLOCK_IDS.forEach(id => {
     BlockEvents.rightClicked(id, event => {
         const player = event.player
 
+        if (player == null) {
+            return
+        }
+
         // Is a Cleaning Core held in either hand?
-        const mainHand = player.getMainHandItem()
-        const offHand = player.getOffhandItem()
-        const hasCore = (mainHand && String(mainHand.id) === 'kubejs:cleaning_core') ||
-            (offHand && String(offHand.id) === 'kubejs:cleaning_core')
+        let hasCore = false
+        try {
+            const mainHand = player.getMainHandItem()
+            const offHand = player.getOffhandItem()
+            hasCore = (mainHand != null && String(mainHand.id) === 'kubejs:cleaning_core') ||
+                (offHand != null && String(offHand.id) === 'kubejs:cleaning_core')
+        } catch (e) {
+            hasCore = false
+        }
 
         if (!hasCore) {
             return
@@ -107,8 +115,9 @@ JUNK_BLOCK_IDS.forEach(id => {
         // `/kubejs custom_command slopfactory_progress`). Purely cosmetic -
         // never let counting interfere with cleaning.
         try {
-            const cleaned = player.persistentData.getInt('slopCleanedCount')
-            player.persistentData.putInt('slopCleanedCount', cleaned + 1)
+            const tag = player.persistentData
+            const cleaned = tag.getInt('slopCleanedCount')
+            tag.putInt('slopCleanedCount', cleaned + 1)
         } catch (e) {
         }
 
@@ -119,8 +128,7 @@ JUNK_BLOCK_IDS.forEach(id => {
         } catch (e) {
         }
 
-        // Cancel the default interaction LAST (it aborts the rest of this
-        // callback, so nothing may follow it).
+        // Cancel the default interaction LAST.
         event.cancel()
     })
 })
@@ -134,10 +142,15 @@ ServerEvents.customCommand('slopfactory_progress', event => {
         return
     }
 
+    let cleaned = 0
     try {
-        const cleaned = player.persistentData.getInt('slopCleanedCount')
+        cleaned = player.persistentData.getInt('slopCleanedCount')
+    } catch (e) {
+        cleaned = 0
+    }
+
+    try {
         player.tell(Text.green('Junk blocks purified so far: ' + cleaned))
     } catch (e) {
-        player.tell(Text.green('Junk blocks purified so far: 0'))
     }
 })
