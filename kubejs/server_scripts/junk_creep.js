@@ -178,6 +178,37 @@ function creepBlocksPerCycle() {
     return scaled > CREEP_MAX_BLOCKS_PER_TICK ? CREEP_MAX_BLOCKS_PER_TICK : scaled
 }
 
+// Slop Factory - Dusting Day
+// A player who has placed a Siphon wants to see the Creep back off while the
+// machine works. A Siphon that erases junk stamps a self-timed flag on the
+// shared global (global.SIPHON_SWEEP_TICK, written by siphon.js); while that
+// flag is recent the Creep holds its fire, so a ring of Siphons can finish
+// clearing a field instead of racing blocks that keep landing behind it. The
+// flag decays on its own a few cycles after the last sweep, and nothing here
+// ever stops junk creeping back in once the machines go quiet.
+
+// How many creep cycles the Creep stays off after a Siphon sweep. Three cycles
+// (~90 seconds) is long enough for a ring of Siphons to finish a field and short
+// enough that the Creep returns the moment the machines stop.
+const DUSTING_DAY_CYCLES = 3
+
+// True while a Siphon has swept recently: the Creep then skips its deposit for
+// this cycle so the machines get a clean run at the field.
+function dustingDayActive() {
+    try {
+        const last = global.SIPHON_SWEEP_TICK
+        if (last == null) {
+            return false
+        }
+        // Both are server tick counters since script load, so the difference is
+        // elapsed time; a negative value (after a reload) reads as not recent.
+        const age = creepTick - last
+        return age >= 0 && age <= DUSTING_DAY_CYCLES * CREEP_INTERVAL_TICKS
+    } catch (e) {
+        return false
+    }
+}
+
 ServerEvents.tick(event => {
     creepTick++
     if (creepTick % CREEP_INTERVAL_TICKS !== 0) {
@@ -186,6 +217,14 @@ ServerEvents.tick(event => {
 
     const server = event.server
     if (server == null) {
+        return
+    }
+
+    // Dusting Day: a Siphon that is actively sweeping keeps the Creep off the
+    // field for a few cycles, so the machine gets a clean run at the junk around
+    // it instead of racing blocks that land behind it. The flag decays on its
+    // own, so the Creep always comes back once the Siphon goes quiet.
+    if (dustingDayActive()) {
         return
     }
 
@@ -329,8 +368,10 @@ ServerEvents.customCommand('slopfactory_creep', event => {
     const tier = Math.floor(creepTick / ESCALATION_TICKS)
     const perCycle = creepBlocksPerCycle()
 
+    const paused = dustingDayActive()
+
     try {
-        player.tell(Text.green('Junk Creep: tier ' + tier + ' - ' + perCycle + ' blocks per cycle'))
+        player.tell(Text.green('Junk Creep: tier ' + tier + ' - ' + perCycle + ' blocks per cycle' + (paused ? ' (paused: Siphon Dusting Day)' : '')))
     } catch (e) {
     }
 })

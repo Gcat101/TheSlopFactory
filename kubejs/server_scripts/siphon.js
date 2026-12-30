@@ -25,6 +25,17 @@ const SIPHON_BLOCKS_PER_SWEEP = 4
 // yet in the registry. Only used after a restart; 32 blocks keeps it cheap.
 const SIPHON_REHYDRATE_RADIUS = 32
 
+// A sweep that erases junk stamps the shared global.SIPHON_SWEEP_TICK with the
+// Siphon tick it happened on. The Creep reads that flag (see dustingDayActive
+// in junk_creep.js) and backs off for a few cycles, so a ring of Siphons can
+// finish clearing a field instead of racing fresh junk that keeps landing
+// behind them. The flag is self-timed: only a recent tick counts as live, so it
+// decays on its own without anyone clearing it by hand. The pause itself is
+// timed on the creep side (DUSTING_DAY_CYCLES), which keeps the two scripts
+// from having to agree on a formula; slopfactory_creep reports whether it is
+// live.
+global.SIPHON_SWEEP_TICK = global.SIPHON_SWEEP_TICK || -1000000
+
 // The placed Siphons, keyed by "x,y,z" -> { x, y, z }. Only the overworld is
 // siphoned: the nether has no natural junk surface, and the end floor is itself
 // junk, so stacking a Siphon out there would fight over the same blocks.
@@ -259,6 +270,17 @@ function siphonSweep(server, entry) {
                     }
                 }
             }
+        }
+    }
+
+    // Tell the Creep a Siphon is working: as long as sweeps keep landing the
+    // Creep holds off (see dustingDayActive in junk_creep.js), so a ring of
+    // Siphons can finish clearing a field instead of racing blocks that keep
+    // landing behind them. The flag decays on its own when the sweep goes quiet.
+    if (removed > 0) {
+        try {
+            global.SIPHON_SWEEP_TICK = siphonTick
+        } catch (e) {
         }
     }
 

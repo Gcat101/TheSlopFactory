@@ -1,0 +1,56 @@
+{
+  "display": {
+    "icon": {
+      "type": "heracles:item",
+      "item": "kubejs:refined_alloy"
+    },
+    "icon_background": "heracles:textures/gui/quest_backgrounds/default.png",
+    "title": "The Mana Spring",
+    "subtitle": "A factory that feeds itself on mana.",
+    "description": [
+      "Mana is slow, but it never runs out: a Mana Pool with an Alchemy Catalyst beneath it refines Purified Scrap into Refined Alloy without a furnace, and the same pool washes Compressed Junk and Junk Dust straight into Purified Scrap.",
+      "Turn a Botania garden into a second, self-sustaining purification line beside the Mekanism factory: a glowing Mana Pool with an Alchemy Catalyst below it and a Mana Spreader feeding it mana.",
+      "The Dust Line quest explains the machine route; this is the magic one. Run both and the world has no excuse to stay dirty."
+    ],
+    "groups": {
+      "Main": {
+        "position": [
+          -3,
+          2
+        ]
+      }
+    }
+  },
+  "settings": {
+    "repeatable": true
+  },
+  "dependencies": [
+    "mana_purification",
+    "junk_smelter"
+  ],
+  "tasks": {
+    "alloy": {
+      "type": "heracles:item",
+      "title": "Hand in 8 Refined Alloy",
+      "icon": {
+        "type": "heracles:item",
+        "item": "kubejs:refined_alloy"
+      },
+      "item": "kubejs:refined_alloy",
+      "amount": 8,
+      "collection": "CONSUME"
+    }
+  },
+  "rewards": {
+    "xp": {
+      "type": "heracles:xp",
+      "title": "Progress",
+      "icon": {
+        "type": "heracles:item",
+        "item": "minecraft:experience_bottle"
+      },
+      "xptype": "POINTS",
+      "amount": 300
+    }
+  }
+}
