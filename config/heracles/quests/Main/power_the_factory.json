@@ -1,0 +1,60 @@
+{
+  "display": {
+    "icon": {
+      "type": "heracles:item",
+      "item": "mekanismgenerators:heat_generator"
+    },
+    "icon_background": "heracles:textures/gui/quest_backgrounds/default.png",
+    "title": "Power the Factory",
+    "subtitle": "Machines don't run on good intentions.",
+    "description": [
+      "Mekanism machines drink energy - and the factory has to make its own.",
+      "Build a Heat Generator (any furnace fuel keeps it burning), a Basic Energy Cube to store the charge, and cable to carry it to your machines.",
+      "A Gas-Burning Generator or a Solar Generator keeps the lights on later, once junk is flowing steadily through the line."
+    ],
+    "groups": {
+      "Main": {
+        "position": [
+          0,
+          2
+        ]
+      }
+    }
+  },
+  "settings": {},
+  "dependencies": [
+    "cleaning_core"
+  ],
+  "tasks": {
+    "generator": {
+      "type": "heracles:item",
+      "title": "Obtain a Heat Generator",
+      "icon": {
+        "type": "heracles:item",
+        "item": "mekanismgenerators:heat_generator"
+      },
+      "item": "mekanismgenerators:heat_generator"
+    },
+    "cube": {
+      "type": "heracles:item",
+      "title": "Obtain a Basic Energy Cube",
+      "icon": {
+        "type": "heracles:item",
+        "item": "mekanism:basic_energy_cube"
+      },
+      "item": "mekanism:basic_energy_cube"
+    }
+  },
+  "rewards": {
+    "xp": {
+      "type": "heracles:xp",
+      "title": "Progress",
+      "icon": {
+        "type": "heracles:item",
+        "item": "minecraft:experience_bottle"
+      },
+      "xptype": "POINTS",
+      "amount": 250
+    }
+  }
+}

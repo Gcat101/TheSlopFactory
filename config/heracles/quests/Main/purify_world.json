@@ -9,6 +9,7 @@
     "subtitle": "Hand-purify junk with the Cleaning Core.",
     "description": [
       "Hold your Cleaning Core and right-click junk blocks in the world to erase them.",
+      "Sneak while right-clicking and the Core sweeps the eight junk blocks around the one you struck.",
       "Each purified block leaves a speck of Junk Dust behind - so wandering and cleaning feeds the factory.",
       "This is the literal goal of the Slop Factory: leave no junk behind."
     ],
@@ -27,13 +28,13 @@
   ],
   "tasks": {
     "purify": {
-      "type": "heracles:item_interaction",
-      "title": "Right-click with the Cleaning Core",
+      "type": "heracles:block_interaction",
+      "title": "Purify a junk block with the Cleaning Core",
       "icon": {
         "type": "heracles:item",
         "item": "kubejs:cleaning_core"
       },
-      "item": "kubejs:cleaning_core"
+      "block": "#c:junk_blocks"
     }
   },
   "rewards": {

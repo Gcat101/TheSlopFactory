@@ -1,8 +1,9 @@
 // Slop Factory - In-World Cleaning
 // The pack's namesake: the Cleaning Core is a real tool, not just a quest item.
 // Right-clicking a junk block while holding a Cleaning Core erases the junk
-// from the world, one block at a time. This is the literal goal of the Slop
-// Factory - leave no junk behind.
+// from the world. Sneak while right-clicking to sweep the eight junk blocks
+// around it on the same layer. This is the literal goal of the Slop Factory -
+// leave no junk behind.
 
 // Every block that counts as "world junk". This is the single source of truth
 // for the pack's junk list: the `c:junk_blocks` tags below are built from it,
@@ -62,14 +63,96 @@ ServerEvents.tags('block', event => {
     event.add('forge:junk_blocks', JUNK_BLOCK_IDS)
 })
 
+// True when the block at this position is one of the pack's junk blocks.
+// Read from the shared list at call time, so the sweep below and the
+// per-id listeners can never disagree about what counts as junk.
+function isJunkBlock(block) {
+    try {
+        return JUNK_BLOCK_IDS.indexOf(block.getId()) !== -1
+    } catch (e) {
+        return false
+    }
+}
+
+// Is the operator holding the sneak key? Vanilla's Entity.isShiftKeyDown() is
+// the exposed name; a couple of aliases are tried as a guard so a rename in a
+// future KubeJS build can never break the sweep (or the cleaning itself).
+function isSneaking(player) {
+    try {
+        return player.isShiftKeyDown()
+    } catch (e) {
+    }
+    try {
+        return player.isSneaking()
+    } catch (e) {
+    }
+    try {
+        return player.isCrouching()
+    } catch (e) {
+    }
+    return false
+}
+
+// Purify a single junk block: erase it to air, drop one speck of Junk Dust and
+// bump the operator's purification counter. Returns true when the block was
+// actually junk and got purified. Every step is individually guarded - none of
+// the effects may ever stop the block from being cleaned.
+function purifyBlock(block, player) {
+    if (block == null || !isJunkBlock(block)) {
+        return false
+    }
+
+    // Erase the junk block, leaving clean air in its place.
+    try {
+        block.set('minecraft:air')
+    } catch (e) {
+        return false
+    }
+
+    // Literal goal of the pack: the junk is GONE. No drops, no loot table -
+    // the block is wiped from the world, not mined.
+    //
+    // The purification still leaves something behind: a speck of Junk Dust
+    // (the raw feed-stock for the factory). This is the payoff for walking
+    // the world by hand early on, before Mekanism automates the same loop.
+    try {
+        block.popItem(Item.of('kubejs:junk_dust'))
+    } catch (e) {
+        // Purely a bonus - never let loot block the cleaning.
+    }
+
+    // Bump the operator's purification counter (reported by
+    // `/kubejs custom_command slopfactory_progress`). Purely cosmetic -
+    // never let counting interfere with cleaning.
+    try {
+        const tag = player.persistentData
+        const cleaned = tag.getInt('slopCleanedCount')
+        tag.putInt('slopCleanedCount', cleaned + 1)
+    } catch (e) {
+    }
+
+    return true
+}
+
+// Sweeping the neighbourhood on a sneak-click is a bonus: the eight blocks
+// around the clicked one on the same layer are purified too. Junk only -
+// the sweep never touches anything a player built.
+const SWEEP_OFFSETS = [
+    [-1, 0], [1, 0], [0, -1], [0, 1],
+    [-1, -1], [-1, 1], [1, -1], [1, 1]
+]
+
 // NOTE: One listener per junk block id. The rightClicked filter is transformed
 // into a Block via BlockWrapper.getBlock(), which only accepts real registry
 // ids - a `#tag` string resolves to null, so tag filters never fire. Building a
 // listener per id from the same list keeps the mechanic and the tags in sync.
 //
-// event.cancel() throws an internal EventExit that KubeJS catches outside the
-// handler, so the callback is simply aborted at that point; all work happens
-// first and the cancel is the last statement.
+// The handler deliberately does NOT cancel the Forge RightClickBlock event.
+// Canceling it would also hide the interaction from every other listener on
+// that event - including the Heracles block_interaction quest task that watches
+// RightClickBlock - so the hand-purify quest would never complete. Nothing else
+// needs suppressing: the junk blocks have no right-click use of their own, so
+// letting the interaction fall through to vanilla does no harm.
 //
 // Both hands are checked: the tool should work whether the Core is held in the
 // main hand or the off hand.
@@ -96,40 +179,36 @@ JUNK_BLOCK_IDS.forEach(id => {
             return
         }
 
-        // Erase the junk block, leaving clean air in its place.
-        event.block.set('minecraft:air')
+        // Purify the block that was clicked...
+        const purified = purifyBlock(event.block, player)
 
-        // Literal goal of the pack: the junk is GONE. No drops, no loot table -
-        // the block is wiped from the world, not mined.
-        //
-        // The purification still leaves something behind: a speck of Junk Dust
-        // (the raw feed-stock for the factory). This is the payoff for walking
-        // the world by hand early on, before Mekanism automates the same loop.
+        // ...and, when the operator sneaks, sweep the eight blocks around it on
+        // the same layer. Sneak-cleaning is the fast way to wipe out the
+        // stray junk the Creep leaves behind without a machine in sight.
+        let swept = 0
         try {
-            event.block.popItem(Item.of('kubejs:junk_dust'))
+            if (purified && isSneaking(player)) {
+                SWEEP_OFFSETS.forEach(offset => {
+                    const neighbour = event.block.offset(offset[0], 0, offset[1])
+                    if (isJunkBlock(neighbour) && purifyBlock(neighbour, player)) {
+                        swept++
+                    }
+                })
+            }
         } catch (e) {
-            // Purely a bonus - never let loot block the cleaning.
-        }
-
-        // Bump the operator's purification counter (reported by
-        // `/kubejs custom_command slopfactory_progress`). Purely cosmetic -
-        // never let counting interfere with cleaning.
-        try {
-            const tag = player.persistentData
-            const cleaned = tag.getInt('slopCleanedCount')
-            tag.putInt('slopCleanedCount', cleaned + 1)
-        } catch (e) {
+            // The sweep is a bonus - never let it block the main cleaning.
         }
 
         // A little feedback so operators know the core did its job. Feedback is
         // cosmetic - never let it break the cleaning mechanic.
         try {
-            player.tell(Text.green('The Cleaning Core purifies the junk!'))
+            if (swept > 0) {
+                player.tell(Text.green('The Cleaning Core sweeps ' + (swept + 1) + ' blocks of junk!'))
+            } else {
+                player.tell(Text.green('The Cleaning Core purifies the junk!'))
+            }
         } catch (e) {
         }
-
-        // Cancel the default interaction LAST.
-        event.cancel()
     })
 })
 

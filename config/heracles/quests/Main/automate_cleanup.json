@@ -10,7 +10,8 @@
     "description": [
       "Cleaning by hand is slow. Automate it with Mekanism machines.",
       "Set up an Enrichment Chamber and Smelting Factory to process junk en masse.",
-      "A fully automated Slop Factory never sleeps."
+      "A fully automated Slop Factory never sleeps.",
+      "Every machine needs energy - see the Power the Factory step before wiring it up."
     ],
     "groups": {
       "Main": {
@@ -21,7 +22,8 @@
   "settings": {},
   "dependencies": [
     "cleaning_core",
-    "purify_world"
+    "purify_world",
+    "power_the_factory"
   ],
   "tasks": {
     "enricher": {
