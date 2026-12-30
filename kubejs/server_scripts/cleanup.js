@@ -46,11 +46,19 @@ ServerEvents.recipes(event => {
 
     // ---------------------------------------------------------------------
     // The Operator's Manual - a Patchouli guide, recoverable if lost
+    //
+    // Vanilla 1.20.1 crafting results ignore an `nbt` field, so the book id
+    // cannot ride along in the result JSON - a plain 'patchouli:guide_book'
+    // output would be an unbound shell that opens with an invalid-book error.
+    // modifyResult stamps the 'patchouli:book' tag onto the finished stack at
+    // craft time instead, which is the only way to hand out a bound copy.
     // ---------------------------------------------------------------------
-    event.shapeless('patchouli:guide_book {"patchouli:book":"kubejs:operators_manual"}', [
+    event.shapeless('patchouli:guide_book', [
         'minecraft:book',
         'kubejs:compressed_junk'
-    ]).id('kubejs:craft_operators_manual')
+    ]).modifyResult((grid, result) => result.withNBT({
+        'patchouli:book': 'kubejs:operators_manual'
+    })).id('kubejs:craft_operators_manual')
 
     // ---------------------------------------------------------------------
     // STEP 4 - Refined Alloy -> Cleaning Core (shaped assembly)
