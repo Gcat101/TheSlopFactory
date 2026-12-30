@@ -7,8 +7,8 @@
 // The registry of placed Siphons is kept on the shared KubeJS global so it
 // survives a script reload. Stale entries are pruned on every sweep, and a
 // Siphon that is broken is removed immediately. A Siphon placed before a world
-// restart is picked up again by rehydrateSiphons(), which scans the ground
-// around each online player for the block.
+// restart is picked up again by the resumable rehydrate scan (stepRehydrate),
+// which scans the ground around each online player for the block.
 
 // How often (in server ticks) a Siphon does a sweep. 100 ticks = 5 seconds.
 const SIPHON_INTERVAL_TICKS = 100
@@ -21,7 +21,7 @@ const SIPHON_RADIUS = 6
 // How many junk blocks a single Siphon erases per sweep.
 const SIPHON_BLOCKS_PER_SWEEP = 4
 
-// How far around each player rehydrateSiphons() looks for Siphons that are not
+// How far around each player the rehydrate scan looks for Siphons that are not
 // yet in the registry. Only used after a restart; 32 blocks keeps it cheap.
 const SIPHON_REHYDRATE_RADIUS = 32
 
@@ -74,38 +74,124 @@ BlockEvents.broken('kubejs:junk_siphon', event => {
 // the world was reloaded. Walks the cube around each online player and adds any
 // Siphon that is missing. Siphons only ever work in loaded chunks, so only the
 // chunks a player has loaded can hold a working Siphon anyway.
-function rehydrateSiphons(server) {
+//
+// The volume is ~139k positions per player (65x33x65), so walking it in one go
+// froze the server for a moment on the tick it ran. The scan is therefore a
+// resumable cursor: each call to stepRehydrate() looks at at most
+// SIPHON_REHYDRATE_PER_STEP positions, and the next call picks up exactly where
+// the last one stopped. A full pass still happens over a couple of seconds, but
+// no single tick ever pays for all of it.
+const SIPHON_REHYDRATE_PER_STEP = 400
+
+// Resumable scan state. null when no scan is in progress.
+let rehydrateCursor = null
+
+function beginRehydrate(server) {
+    try {
+        const list = server.players
+        if (list == null) {
+            return null
+        }
+        // EntityArrayList is a java.util.ArrayList: toArray() hands back a plain
+        // Java array, which Rhino exposes to JS as a normal array. The
+        // index fallback covers a KubeJS build that only exposes list access.
+        let players = null
+        try {
+            players = list.toArray()
+        } catch (e) {
+            players = null
+        }
+        if (players == null) {
+            players = []
+            const size = list.size()
+            for (let i = 0; i < size; i++) {
+                players.push(list.get(i))
+            }
+        }
+        if (players.length === 0) {
+            return null
+        }
+        return { players: players, playerIndex: 0, dx: -SIPHON_REHYDRATE_RADIUS, dy: -16, dz: -SIPHON_REHYDRATE_RADIUS }
+    } catch (e) {
+        return null
+    }
+}
+
+// Advance the resumable scan by at most SIPHON_REHYDRATE_PER_STEP positions.
+// Returns true while the scan still has work left.
+function stepRehydrate(server) {
     const level = server.overworld
     if (level == null) {
-        return
+        rehydrateCursor = null
+        return false
     }
-    const players = server.players
-    const positions = global.SIPHON_POSITIONS
+    if (rehydrateCursor == null) {
+        rehydrateCursor = beginRehydrate(server)
+        if (rehydrateCursor == null) {
+            return false
+        }
+    }
 
-    players.forEach(player => {
+    const positions = global.SIPHON_POSITIONS
+    if (positions == null) {
+        rehydrateCursor = null
+        return false
+    }
+    const cursor = rehydrateCursor
+    let looked = 0
+
+    while (looked < SIPHON_REHYDRATE_PER_STEP) {
+        if (cursor.playerIndex >= cursor.players.length) {
+            rehydrateCursor = null
+            return false
+        }
+        const player = cursor.players[cursor.playerIndex]
+        let px = 0
+        let py = 0
+        let pz = 0
         try {
-            const px = Math.floor(player.x)
-            const py = Math.floor(player.y)
-            const pz = Math.floor(player.z)
-            for (let dx = -SIPHON_REHYDRATE_RADIUS; dx <= SIPHON_REHYDRATE_RADIUS; dx++) {
-                for (let dy = -16; dy <= 16; dy++) {
-                    for (let dz = -SIPHON_REHYDRATE_RADIUS; dz <= SIPHON_REHYDRATE_RADIUS; dz++) {
-                        const x = px + dx
-                        const y = py + dy
-                        const z = pz + dz
-                        const key = siphonKey(x, y, z)
-                        if (positions[key]) {
-                            continue
-                        }
-                        if (isSiphonBlockAt(level, x, y, z)) {
-                            registerSiphon(x, y, z)
-                        }
-                    }
+            px = Math.floor(player.x)
+            py = Math.floor(player.y)
+            pz = Math.floor(player.z)
+        } catch (e) {
+            cursor.playerIndex++
+            cursor.dx = -SIPHON_REHYDRATE_RADIUS
+            cursor.dy = -16
+            cursor.dz = -SIPHON_REHYDRATE_RADIUS
+            continue
+        }
+
+        const x = px + cursor.dx
+        const y = py + cursor.dy
+        const z = pz + cursor.dz
+        const key = siphonKey(x, y, z)
+        if (!positions[key]) {
+            try {
+                if (isSiphonBlockAt(level, x, y, z)) {
+                    registerSiphon(x, y, z)
+                }
+            } catch (e) {
+            }
+        }
+        looked++
+
+        // Advance the cursor: z fastest, then y, then x, then the next player.
+        cursor.dz++
+        if (cursor.dz > SIPHON_REHYDRATE_RADIUS) {
+            cursor.dz = -SIPHON_REHYDRATE_RADIUS
+            cursor.dy++
+            if (cursor.dy > 16) {
+                cursor.dy = -16
+                cursor.dx++
+                if (cursor.dx > SIPHON_REHYDRATE_RADIUS) {
+                    cursor.dx = -SIPHON_REHYDRATE_RADIUS
+                    cursor.playerIndex++
                 }
             }
-        } catch (e) {
         }
-    })
+    }
+
+    return true
 }
 
 // One sweep of a single Siphon: find up to SIPHON_BLOCKS_PER_SWEEP junk blocks
@@ -161,23 +247,38 @@ let siphonTick = 0
 
 ServerEvents.tick(event => {
     siphonTick++
-    if (siphonTick % SIPHON_INTERVAL_TICKS !== 0) {
-        return
-    }
 
     const server = event.server
     if (server == null) {
         return
     }
 
+    // Advance an in-progress rehydrate scan a slice every tick (bounded work:
+    // SIPHON_REHYDRATE_PER_STEP lookups) so the sweep cadence below stays
+    // independent of how long a full pass takes.
+    if (rehydrateCursor != null) {
+        try {
+            stepRehydrate(server)
+        } catch (e) {
+            rehydrateCursor = null
+        }
+    }
+
+    if (siphonTick % SIPHON_INTERVAL_TICKS !== 0) {
+        return
+    }
+
     // Pick up any Siphon the registry has lost (e.g. after a world restart).
-    // The rehydrate scan is a 65x33x65 volume per player, far too heavy to run
-    // every 5-second sweep, so it only runs every 30 sweeps (~2.5 minutes).
-    // Between runs the registry is authoritative.
+    // The rehydrate scan is a 65x33x65 volume per player (~139k lookups), so it
+    // is spread over ticks instead of being walked in one go - a fresh pass is
+    // started here every 30 sweeps (~2.5 minutes) and then advanced a slice per
+    // tick by the stepRehydrate() call at the top of this handler. Between
+    // passes the registry is authoritative.
     if (siphonTick % (SIPHON_INTERVAL_TICKS * 30) === 0) {
         try {
-            rehydrateSiphons(server)
+            rehydrateCursor = beginRehydrate(server)
         } catch (e) {
+            rehydrateCursor = null
         }
     }
 
@@ -198,22 +299,51 @@ ServerEvents.tick(event => {
     })
 })
 
-// Operator readout: how many Siphons are registered and active.
+// Operator readout: how many Siphons are registered and active, plus the
+// nearest few to the operator so a machine lost in the landscape (or one that
+// came back after a restart) can actually be found again.
+const SIPHON_LIST_LIMIT = 5
+
 ServerEvents.customCommand('slopfactory_siphons', event => {
     const player = event.entity
     if (player == null || !player.isPlayer()) {
         return
     }
 
-    let count = 0
+    let entries = []
     try {
-        count = Object.keys(global.SIPHON_POSITIONS || {}).length
+        entries = Object.keys(global.SIPHON_POSITIONS || {}).map(key => global.SIPHON_POSITIONS[key])
     } catch (e) {
-        count = 0
+        entries = []
     }
 
     try {
-        player.tell(Text.green('Junk Siphons active: ' + count))
+        player.tell(Text.green('Junk Siphons active: ' + entries.length))
+    } catch (e) {
+    }
+
+    if (entries.length === 0) {
+        return
+    }
+
+    // Nearest-first, then report only the closest handful so the chat stays
+    // readable with a big ring of Siphons.
+    try {
+        const px = player.x
+        const py = player.y
+        const pz = player.z
+        entries.sort((a, b) => {
+            const da = (a.x - px) * (a.x - px) + (a.y - py) * (a.y - py) + (a.z - pz) * (a.z - pz)
+            const db = (b.x - px) * (b.x - px) + (b.y - py) * (b.y - py) + (b.z - pz) * (b.z - pz)
+            return da - db
+        })
+        const parts = []
+        const limit = Math.min(SIPHON_LIST_LIMIT, entries.length)
+        for (let i = 0; i < limit; i++) {
+            const e = entries[i]
+            parts.push(e.x + ' ' + e.y + ' ' + e.z)
+        }
+        player.tell(Text.yellow('Nearest: ' + parts.join(', ')))
     } catch (e) {
     }
 })
