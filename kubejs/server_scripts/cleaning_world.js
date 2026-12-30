@@ -235,39 +235,24 @@ function holdsCoreTool(player) {
 }
 
 // Wears the held Scrub Brush by one durability point and discards it once it
-// breaks. KubeJS's LivingEntity wrapper exposes damageHeldItem(hand, amount);
-// the hand enum name is easy to spell wrong across KubeJS builds, so several
-// spellings are tried before falling back to a direct NBT edit of the stack
-// (which works on any build, since 1.20.1 stores damage as a plain 'Damage' int
-// and a stack at maxDamage is simply cleared).
+// breaks. The wear is written straight into the stack's vanilla 'Damage' tag:
+// KubeJS's own damage helpers take enum arguments (InteractionHand /
+// EquipmentSlot) and a string does not coerce to one of those, so they throw
+// and the brush would never wear at all.
 function wearBrush(player) {
-    try {
-        player.damageHeldItem('MAIN_HAND', 1)
-        return
-    } catch (e) {
-    }
-    try {
-        player.damageHeldItem('main_hand', 1)
-        return
-    } catch (e) {
-    }
-    try {
-        player.damageHeldItem('mainhand', 1)
-        return
-    } catch (e) {
-    }
-    try {
-        player.damageEquipment('MAINHAND', 1)
-        return
-    } catch (e) {
-    }
-
-    // Manual fallback: bump the stack's Damage tag, break it at its max.
-    // 1.20.1 stores durability as a plain 'Damage' int in the stack's NBT.
-    // KubeJS re-exposes ItemStack#getNbt() as getNbt(), which returns a
-    // CompoundTag whose getInt/putInt are usable directly from JS. We read
-    // 'Damage', add one, and either write it back or blank the slot once it
-    // reaches the brush's max (24).
+    // Wearing the brush is the one place the whole tool can silently break, so
+    // it deliberately avoids the enum-taking damage helpers: KubeJS's
+    // damageHeldItem takes an InteractionHand *enum*, and passing the string
+    // "MAIN_HAND" throws (it does not coerce), while damageEquipment takes an
+    // EquipmentSlot. Both would fall through to the fallback below.
+    //
+    // Instead the brush's wear is tracked as a plain item damage value on the
+    // stack itself, exactly the way vanilla durability is stored: a "Damage"
+    // integer in the stack's NBT. The item is registered with maxDamage(24), so
+    // writing that tag makes the durability bar and the break behaviour work
+    // for free. A stack with no NBT at all (a brand new brush) has no tag yet,
+    // so one is created on first wear - that missing "get or create" was why a
+    // fresh brush never took damage before.
     try {
         const stack = player.getMainHandItem()
         if (stack == null || stack.isEmpty()) {
@@ -275,24 +260,34 @@ function wearBrush(player) {
         }
         const max = 24
         let damage = 0
+        let tag = null
         try {
-            const tag = stack.getNbt()
-            if (tag != null) {
-                damage = tag.getInt('Damage') || 0
-            }
+            tag = stack.getOrCreateTag()
         } catch (e2) {
-            damage = 0
+            tag = null
+        }
+        if (tag == null) {
+            try {
+                tag = stack.getTag()
+            } catch (e5) {
+                tag = null
+            }
+        }
+        if (tag != null) {
+            try {
+                damage = tag.getInt("Damage") || 0
+            } catch (e3) {
+                damage = 0
+            }
         }
         damage = damage + 1
         if (damage >= max) {
-            player.setMainHandItem(Item.of('minecraft:air'))
-        } else {
+            // The brush has worn out: blank the slot.
+            player.setMainHandItem(Item.of("minecraft:air"))
+        } else if (tag != null) {
             try {
-                const tag = stack.getNbt()
-                if (tag != null) {
-                    tag.putInt('Damage', damage)
-                }
-            } catch (e3) {
+                tag.putInt("Damage", damage)
+            } catch (e4) {
             }
         }
     } catch (e) {
@@ -407,6 +402,13 @@ JUNK_BLOCK_IDS.forEach(id => {
         // Final sanity check: something that can clean must actually be held.
         // (The per-hand checks above already enforce this when the hand is
         // known; this covers a KubeJS build that does not expose event.hand.)
+        //
+        // This is a *sanity* check, not the authority on which hand acted. It
+        // deliberately accepts a tool in either hand: a Cleaning Core in the
+        // off hand must permit an off-hand click even though the main hand is
+        // empty. The per-hand checks above have already rejected the case where
+        // the dispatch's own hand held nothing, so this line can only be true
+        // when the click really was with a tool.
         if (!holdsCleaningTool(player)) {
             return
         }
@@ -492,6 +494,12 @@ JUNK_BLOCK_IDS.forEach(id => {
         // and it breaks (vanishes) once the last point is spent. The Cleaning
         // Core never wears out. Durability is applied here, at click time, so
         // one click = one use even though the block edit lands a tick later.
+        //
+        // The brush is a main-hand tool only (the hand guard above already
+        // rejects an off-hand brush click), so the check reads the main hand
+        // and not the hand the event describes - that way the brush that just
+        // scrubbed is the one that wears, even on a dispatch where the main
+        // hand held the brush and the off hand held something else.
         let usingBrush = false
         try {
             usingBrush = isHoldingBrush(player.getMainHandItem())

@@ -1,0 +1,54 @@
+{
+  "display": {
+    "icon": {
+      "type": "heracles:item",
+      "item": "kubejs:junk_siphon"
+    },
+    "icon_background": "heracles:textures/gui/quest_backgrounds/default.png",
+    "title": "The Junk Siphon",
+    "subtitle": "Let the machine walk the world for you.",
+    "description": [
+      "The Cleaning Core cleans by hand, and the Mekanism line refines whatever you feed it - but neither actually removes junk from the world on its own.",
+      "The Junk Siphon does. Place it in the world and, every five seconds, it erases up to four junk blocks within six blocks of itself - leaving a speck of Junk Dust for each one.",
+      "It will not touch anything that is not junk, and it stops the moment the blocks around it are clean. A ring of Siphons clears a whole field without you lifting a finger.",
+      "Check on them with /kubejs custom_command slopfactory_siphons."
+    ],
+    "groups": {
+      "Main": {
+        "position": [
+          0,
+          4
+        ]
+      }
+    }
+  },
+  "settings": {},
+  "dependencies": [
+    "cleaning_core",
+    "dust_line"
+  ],
+  "tasks": {
+    "siphon": {
+      "type": "heracles:item",
+      "title": "Place a Junk Siphon",
+      "icon": {
+        "type": "heracles:item",
+        "item": "kubejs:junk_siphon"
+      },
+      "item": "kubejs:junk_siphon",
+      "amount": 1
+    }
+  },
+  "rewards": {
+    "xp": {
+      "type": "heracles:xp",
+      "title": "Progress",
+      "icon": {
+        "type": "heracles:item",
+        "item": "minecraft:experience_bottle"
+      },
+      "xptype": "POINTS",
+      "amount": 320
+    }
+  }
+}

@@ -193,4 +193,26 @@ ServerEvents.recipes(event => {
         input: { amount: 4, ingredient: { tag: 'c:junk_blocks' } },
         output: { item: 'kubejs:junk_dust' }
     }).id('kubejs:crush_junk_blocks')
+
+    // ---------------------------------------------------------------------
+    // The Junk Siphon - the machine that cleans the world for you
+    //
+    // The Cleaning Core cleans by hand, the Mekanism line refines what the
+    // player feeds it, but neither actually removes junk from the world on
+    // its own. The Siphon does: placed in the world it sweeps a 6-block
+    // radius every 5 seconds, erasing junk blocks and leaving Junk Dust
+    // behind - the same work as the Core, unattended.
+    //
+    // It is gated behind the factory it feeds: a Junk Dust, a Refined Alloy
+    // and a Cleaning Core are the price of not walking the world anymore.
+    // ---------------------------------------------------------------------
+    event.shaped('kubejs:junk_siphon', [
+        'JDJ',
+        'DCD',
+        'JDJ'
+    ], {
+        J: 'kubejs:junk_dust',
+        D: 'kubejs:compressed_junk',
+        C: 'kubejs:cleaning_core'
+    }).id('kubejs:craft_junk_siphon')
 })
