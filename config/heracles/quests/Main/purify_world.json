@@ -34,7 +34,7 @@
         "type": "heracles:item",
         "item": "kubejs:cleaning_core"
       },
-      "block": "c:junk_blocks"
+      "block": "#c:junk_blocks"
     }
   },
   "rewards": {
