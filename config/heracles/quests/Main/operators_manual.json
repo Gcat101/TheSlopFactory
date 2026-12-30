@@ -32,7 +32,11 @@
         "item": "patchouli:guide_book"
       },
       "item": "patchouli:guide_book",
-      "amount": 1
+      "nbt": {
+        "patchouli:book": "kubejs:operators_manual"
+      },
+      "amount": 1,
+      "collection": "AUTOMATIC"
     }
   },
   "rewards": {

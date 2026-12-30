@@ -47,7 +47,7 @@ ServerEvents.recipes(event => {
     // ---------------------------------------------------------------------
     // The Operator's Manual - a Patchouli guide, recoverable if lost
     // ---------------------------------------------------------------------
-    event.shapeless('patchouli:guide_book {book:"kubejs:operators_manual"}', [
+    event.shapeless('patchouli:guide_book {"patchouli:book":"kubejs:operators_manual"}', [
         'minecraft:book',
         'kubejs:compressed_junk'
     ]).id('kubejs:craft_operators_manual')

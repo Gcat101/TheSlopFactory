@@ -7,7 +7,10 @@
 // Every block that counts as "world junk". This is the single source of truth
 // for the pack's junk list: the `c:junk_blocks` tags below are built from it,
 // and the in-world cleaning listeners cover exactly the same ids.
-const JUNK_BLOCK_IDS = [
+// Stored on the shared KubeJS global so other server scripts (junk_creep.js)
+// can read the same list. Each script file has its own scope, so a plain
+// top-level const would not be visible outside this file.
+global.JUNK_BLOCK_IDS = [
     'minecraft:cobblestone',
     'minecraft:mossy_cobblestone',
     'minecraft:stone',
@@ -31,6 +34,9 @@ const JUNK_BLOCK_IDS = [
     'minecraft:basalt',
     'minecraft:blackstone'
 ]
+
+// Local alias so this file can still read the list directly.
+const JUNK_BLOCK_IDS = global.JUNK_BLOCK_IDS
 
 // Register BOTH tags from the same list so the crafting tag and the in-world
 // cleaning mechanic can never drift apart.

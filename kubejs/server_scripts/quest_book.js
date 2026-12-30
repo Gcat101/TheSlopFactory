@@ -35,8 +35,9 @@ PlayerEvents.loggedIn(event => {
         let stack
         if (id === 'patchouli:guide_book') {
             // SNBT string syntax: '<id> {<nbt>}'. The space before the brace is
-            // required, and the book tag is a plain string value.
-            stack = Item.of('patchouli:guide_book {book:"kubejs:operators_manual"}')
+            // required. Patchouli reads its book id from the top-level
+            // 'patchouli:book' string tag, so the key must be quoted here.
+            stack = Item.of('patchouli:guide_book {"patchouli:book":"kubejs:operators_manual"}')
         } else {
             stack = Item.of(id)
         }
