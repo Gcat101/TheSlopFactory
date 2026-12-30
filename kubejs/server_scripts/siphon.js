@@ -292,13 +292,16 @@ ServerEvents.tick(event => {
 
     // Pick up any Siphon the registry has lost (e.g. after a world restart).
     // The rehydrate scan is a 65x33x65 volume per player (~139k lookups), so it
-    // is spread over ticks instead of being walked in one go - a fresh pass is
-    // started here every 30 sweeps (~2.5 minutes) and then advanced a slice per
-    // tick by the stepRehydrate() call at the top of this handler. Between
-    // passes the registry is authoritative.
-    if (siphonTick % (SIPHON_INTERVAL_TICKS * 30) === 0) {
+    // is spread over ticks instead of being walked in one go. A fresh pass is
+    // started on the very first sweep after a (re)load, so Siphons placed
+    // before the restart come back immediately instead of after a delay, and
+    // then every 30 sweeps (~2.5 minutes) thereafter. Between passes the
+    // registry is authoritative.
+    if (siphonTick === SIPHON_INTERVAL_TICKS || siphonTick % (SIPHON_INTERVAL_TICKS * 30) === 0) {
         try {
-            rehydrateCursor = beginRehydrate(server)
+            if (rehydrateCursor == null) {
+                rehydrateCursor = beginRehydrate(server)
+            }
         } catch (e) {
             rehydrateCursor = null
         }
@@ -368,4 +371,25 @@ ServerEvents.customCommand('slopfactory_siphons', event => {
         player.tell(Text.yellow('Nearest: ' + parts.join(', ')))
     } catch (e) {
     }
+})
+
+// Loot: the Siphon must drop itself when broken.
+//
+// KubeJS does not generate a loot table for a custom block, so without one the
+// machine would simply vanish when mined - a brutal loss for a craft that
+// costs a Cleaning Core. A plain self-drop table fixes that, and because it
+// goes through the normal loot path (addSimpleBlock) the block still needs the
+// right tool (requiresTool(true) is set in the startup script) to drop.
+ServerEvents.blockLootTables(event => {
+    // BlockStatePredicate.of() turns the block id string into the predicate
+    // the loot API expects (Rhino does not coerce a bare string to the
+    // interface on its own).
+    event.addSimpleBlock(BlockStatePredicate.of('kubejs:junk_siphon'))
+})
+
+// Harvesting: the Siphon is registered with requiresTool(true), so a pickaxe
+// (the mineable/pickaxe tag) is what lets it drop. Without this tag the block
+// would be unbreakable-with-drops no matter how long you swung at it.
+ServerEvents.tags('block', event => {
+    event.add('minecraft:mineable/pickaxe', 'kubejs:junk_siphon')
 })
