@@ -9,7 +9,7 @@
     "subtitle": "Grind the junk down into something the factory can drink.",
     "description": [
       "Compressed Junk is bulky. Grind one into 2 Junk Dust to make it easier to feed the machines.",
-      "Junk Dust refines into Purified Scrap in a Mekanism Enrichment Chamber, a Botania Mana Pool with a small mana cost, or any hand recipe you prefer.",
+      "Junk Dust refines into Purified Scrap in a Mekanism Enrichment Chamber (2 dust per scrap), a Botania Mana Pool (600 mana), or by hand: 2 Junk Dust + a water bucket (bucket returned) = 1 Purified Scrap.",
       "It is the easiest junk to route into an automated line."
     ],
     "groups": {

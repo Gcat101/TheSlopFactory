@@ -220,3 +220,32 @@ ServerEvents.customCommand('slopfactory_purge', event => {
         }
     })
 })
+
+// Operator quality-of-life: `/kubejs custom_command slopfactory_help`
+// prints every Slop Factory command in one place, so an operator who forgets
+// the names does not have to dig through the Operator's Manual. Read-only.
+ServerEvents.customCommand('slopfactory_help', event => {
+    const player = event.entity
+    if (player == null || !player.isPlayer()) {
+        return
+    }
+
+    const lines = [
+        '/kubejs custom_command slopfactory_help - this list',
+        '/kubejs custom_command slopfactory_progress - junk blocks purified so far',
+        '/kubejs custom_command slopfactory_cleannear - count junk within 8 blocks',
+        '/kubejs custom_command slopfactory_scan - dirtiest 16x16 columns around you',
+        '/kubejs custom_command slopfactory_creep - current junk Creep tier',
+        '/kubejs custom_command slopfactory_count - junk within 48 blocks, by type',
+        '/kubejs custom_command slopfactory_purge - erase all junk within 48 blocks',
+        '/kubejs custom_command slopfactory_siphons - active Siphons and the nearest',
+    ]
+
+    try {
+        player.tell(Text.yellow('Slop Factory commands:'))
+        lines.forEach(line => {
+            player.tell(Text.green('  ' + line))
+        })
+    } catch (e) {
+    }
+})

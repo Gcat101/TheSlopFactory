@@ -235,59 +235,83 @@ function holdsCoreTool(player) {
 }
 
 // Wears the held Scrub Brush by one durability point and discards it once it
-// breaks. The wear is written straight into the stack's vanilla 'Damage' tag:
-// KubeJS's own damage helpers take enum arguments (InteractionHand /
-// EquipmentSlot) and a string does not coerce to one of those, so they throw
-// and the brush would never wear at all.
+// breaks. Damage goes through vanilla ItemStack.hurt() when KubeJS exposes it;
+// otherwise the stack's vanilla 'Damage' tag is bumped by hand. KubeJS's own
+// damage helpers take enum arguments (InteractionHand / EquipmentSlot) and a
+// string does not coerce to one of those, so they throw and the brush would
+// never wear at all.
 function wearBrush(player) {
-    // Wearing the brush is the one place the whole tool can silently break, so
-    // it deliberately avoids the enum-taking damage helpers: KubeJS's
-    // damageHeldItem takes an InteractionHand *enum*, and passing the string
-    // "MAIN_HAND" throws (it does not coerce), while damageEquipment takes an
-    // EquipmentSlot. Both would fall through to the fallback below.
+    // Wearing the brush deliberately avoids the enum-taking damage helpers:
+    // KubeJS's damageHeldItem takes an InteractionHand *enum* (a string does
+    // not coerce and it throws) and damageEquipment takes an EquipmentSlot.
     //
-    // Instead the brush's wear is tracked as a plain item damage value on the
-    // stack itself, exactly the way vanilla durability is stored: a "Damage"
-    // integer in the stack's NBT. The item is registered with maxDamage(24), so
-    // writing that tag makes the durability bar and the break behaviour work
-    // for free. A stack with no NBT at all (a brand new brush) has no tag yet,
-    // so one is created on first wear - that missing "get or create" was why a
-    // fresh brush never took damage before.
+    // Instead the brush is worn the vanilla way: a server-side
+    // ItemStack.hurt(1) with a random source. The item is registered with
+    // maxDamage(24), so the durability bar and the "break at zero" behaviour
+    // come for free. If the running KubeJS build does not expose hurt(), fall
+    // back to writing the vanilla 'Damage' NBT tag directly.
     try {
         const stack = player.getMainHandItem()
         if (stack == null || stack.isEmpty()) {
             return
         }
+
+        // Preferred: let vanilla apply the wear (and shatter the stack on the
+        // last point, with its break sound and all).
+        try {
+            const random = player.level != null ? player.level.random : null
+            if (random != null && stack.hurt) {
+                stack.hurt(1, random, null)
+                return
+            }
+        } catch (e0) {
+        }
+
+        // Fallback: bump the vanilla 'Damage' integer in the stack's NBT by
+        // hand. A brand new brush has no NBT tag yet; getNbt() then returns
+        // null, so a fresh tag is built and attached with withNBT (which
+        // returns a copy that is written back into the held slot). If KubeJS
+        // exposes getOrCreateTag() it is used directly and nothing is copied.
         const max = 24
         let damage = 0
         let tag = null
         try {
-            tag = stack.getOrCreateTag()
+            if (stack.getOrCreateTag) {
+                tag = stack.getOrCreateTag()
+            }
         } catch (e2) {
             tag = null
         }
         if (tag == null) {
             try {
-                tag = stack.getTag()
-            } catch (e5) {
+                tag = stack.getNbt()
+            } catch (e3) {
                 tag = null
             }
         }
         if (tag != null) {
             try {
-                damage = tag.getInt("Damage") || 0
-            } catch (e3) {
+                damage = tag.getInt('Damage') || 0
+            } catch (e4) {
                 damage = 0
             }
         }
         damage = damage + 1
         if (damage >= max) {
             // The brush has worn out: blank the slot.
-            player.setMainHandItem(Item.of("minecraft:air"))
-        } else if (tag != null) {
+            player.setMainHandItem(Item.of('minecraft:air'))
+        } else {
             try {
-                tag.putInt("Damage", damage)
-            } catch (e4) {
+                if (tag != null) {
+                    tag.putInt('Damage', damage)
+                } else {
+                    // No tag existed yet (a brand new brush): rebuild the
+                    // stack from SNBT with the damage baked in. The SNBT
+                    // 'item {tag}' form is the same one the Operator's Manual
+                    // recipe uses, so it is known to parse on this pack.
+                    player.setMainHandItem(Item.of('kubejs:scrub_brush {Damage:' + damage + '}'))
+                }
+            } catch (e5) {
             }
         }
     } catch (e) {
@@ -500,9 +524,18 @@ JUNK_BLOCK_IDS.forEach(id => {
         // and not the hand the event describes - that way the brush that just
         // scrubbed is the one that wears, even on a dispatch where the main
         // hand held the brush and the off hand held something else.
+        //
+        // BUT: an off-hand Cleaning Core click must NOT wear a Brush that
+        // happens to sit in the main hand. The Core is the tool that did the
+        // work (the hand guard up top only passes an off-hand dispatch when
+        // the off hand holds a Core), so the brush wear is only applied when
+        // this dispatch is actually the main-hand one. Unknown hand (null)
+        // falls back to the old main-hand read.
         let usingBrush = false
         try {
-            usingBrush = isHoldingBrush(player.getMainHandItem())
+            if (handIsMain !== false) {
+                usingBrush = isHoldingBrush(player.getMainHandItem())
+            }
         } catch (e) {
             usingBrush = false
         }
@@ -514,7 +547,7 @@ JUNK_BLOCK_IDS.forEach(id => {
         // cosmetic - never let it break the cleaning mechanic. Counted from the
         // queued targets so the message matches what is about to be cleaned.
         try {
-            if (targets.length > 1) {
+            if (targets.length > 1 && !usingBrush) {
                 player.tell(Text.green('The Cleaning Core sweeps ' + targets.length + ' blocks of junk!'))
             } else if (usingBrush) {
                 player.tell(Text.green('The Scrub Brush scrubs the junk away.'))

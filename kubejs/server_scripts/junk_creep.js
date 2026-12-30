@@ -214,8 +214,16 @@ ServerEvents.tick(event => {
 // and the Cleaning Core, and is read-only: it never changes the world.
 // KubeJS's custom command argument is a single word, so the scan radius is
 // fixed - the chunk the player stands in plus its eight neighbours, and only
-// the slice of height the player can see (16 blocks up, 8 down), which keeps
-// the command cheap enough to run from chat.
+// the slice of height the player can see (16 blocks up, 8 down).
+//
+// The volume is 3x3 chunks x 16 x 16 x 25 = 57,600 block lookups, which is far
+// too much to walk in one tick (it froze the server for a few frames when the
+// command ran). It is therefore sliced: SCAN_COMMAND_PER_TICK positions are examined
+// per server tick and the scan resumes on the next tick with a fresh slice, so
+// a chat command never stalls the game. Mirrors the slicing used by the
+// 48-block purge in world_scan.js.
+const SCAN_COMMAND_PER_TICK = 4000
+
 ServerEvents.customCommand('slopfactory_scan', event => {
     const player = event.entity
     if (player == null || !player.isPlayer()) {
@@ -233,39 +241,80 @@ ServerEvents.customCommand('slopfactory_scan', event => {
     const centreX = Math.floor(px / CHUNK)
     const centreZ = Math.floor(pz / CHUNK)
 
+    // Flat cursor over the 3x3 chunk block: 0..8 select the column cell,
+    // then dx, dz and dy walk the 16x16x25 slice of each cell.
+    const CELLS = 9
+    const dxLen = CHUNK
+    const dzLen = CHUNK
+    const dyLen = 25 // dy from -8 to 16 inclusive
+    const perCell = dxLen * dzLen * dyLen
+    const total = CELLS * perCell
+    let cursor = 0
     let dirty = 0
     let worst = 0
+    let cellFound = 0
+    let cellIndex = -1
 
-    for (let cx = centreX - 1; cx <= centreX + 1; cx++) {
-        for (let cz = centreZ - 1; cz <= centreZ + 1; cz++) {
-            let found = 0
-            const baseX = cx * CHUNK
-            const baseZ = cz * CHUNK
+    function cellCoords(cell) {
+        // cell is 0..8 -> cx offset from centre (-1..1), cz offset (-1..1)
+        const cx = centreX - 1 + (cell % 3)
+        const cz = centreZ - 1 + Math.floor(cell / 3)
+        return [cx * CHUNK, cz * CHUNK]
+    }
 
-            for (let dx = 0; dx < CHUNK; dx++) {
-                for (let dz = 0; dz < CHUNK; dz++) {
-                    for (let dy = -8; dy <= 16; dy++) {
-                        const id = level.getBlock(baseX + dx, py + dy, baseZ + dz).getId()
-                        if (junk.indexOf(id) !== -1) {
-                            found++
-                        }
+    const server = event.server
+
+    function slice() {
+        const limit = Math.min(cursor + SCAN_COMMAND_PER_TICK, total)
+        for (; cursor < limit; cursor++) {
+            const cell = Math.floor(cursor / perCell)
+            if (cell !== cellIndex) {
+                // Flush the previous cell before starting the next one.
+                if (cellIndex !== -1 && cellFound > 0) {
+                    dirty++
+                    if (cellFound > worst) {
+                        worst = cellFound
                     }
                 }
+                cellIndex = cell
+                cellFound = 0
             }
-
-            if (found > 0) {
-                dirty++
-                if (found > worst) {
-                    worst = found
+            const within = cursor % perCell
+            const dy = Math.floor(within / (dxLen * dzLen)) - 8
+            const rem = within % (dxLen * dzLen)
+            const dx = Math.floor(rem / dzLen)
+            const dz = rem % dzLen
+            const [baseX, baseZ] = cellCoords(cell)
+            try {
+                const id = level.getBlock(baseX + dx, py + dy, baseZ + dz).getId()
+                if (junk.indexOf(id) !== -1) {
+                    cellFound++
                 }
+            } catch (e) {
+            }
+        }
+
+        if (cursor < total) {
+            try {
+                server.scheduleInTicks(1, slice)
+            } catch (e) {
+            }
+        } else {
+            // Flush the last cell.
+            if (cellIndex !== -1 && cellFound > 0) {
+                dirty++
+                if (cellFound > worst) {
+                    worst = cellFound
+                }
+            }
+            try {
+                player.tell(Text.green('Dirty 16x16 columns around you: ' + dirty + ' (dirtiest has ' + worst + ' junk blocks)'))
+            } catch (e) {
             }
         }
     }
 
-    try {
-        player.tell(Text.green('Dirty 16x16 columns around you: ' + dirty + ' (dirtiest has ' + worst + ' junk blocks)'))
-    } catch (e) {
-    }
+    slice()
 })
 
 // Operator quality-of-life: `/kubejs custom_command slopfactory_creep`

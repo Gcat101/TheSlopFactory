@@ -101,6 +101,19 @@ ServerEvents.recipes(event => {
         'kubejs:compressed_junk'
     ]).id('kubejs:grind_junk_dust')
 
+    // The hand-sized version of the dust line: 2 Junk Dust packed together
+    // with a water bucket (returned) wash into 1 Purified Scrap. This is the
+    // same rate the Mekanism Enrichment Chamber runs at (see
+    // enrich_junk_dust_scrap) so a player who has not built a machine yet can
+    // still push dust through the chain by hand - matching the Dust Line quest
+    // text, which promises a hand recipe. It also keeps the dust pathway from
+    // being a dead end before Mekanism is powered.
+    event.shapeless('1x kubejs:purified_scrap', [
+        '2x kubejs:junk_dust',
+        'minecraft:water_bucket'
+    ]).replaceIngredient('minecraft:water_bucket', 'minecraft:bucket')
+        .id('kubejs:wash_junk_dust')
+
     // ---------------------------------------------------------------------
     // Mekanism automation - the expert loop
     // The same refinement chain, but scaled up through Mekanism machines so
@@ -203,8 +216,9 @@ ServerEvents.recipes(event => {
     // radius every 5 seconds, erasing junk blocks and leaving Junk Dust
     // behind - the same work as the Core, unattended.
     //
-    // It is gated behind the factory it feeds: a Junk Dust, a Refined Alloy
-    // and a Cleaning Core are the price of not walking the world anymore.
+    // It is gated behind the factory it feeds: a Cleaning Core ringed with
+    // Junk Dust and Compressed Junk is the price of not walking the world
+    // anymore.
     // ---------------------------------------------------------------------
     event.shaped('kubejs:junk_siphon', [
         'JDJ',

@@ -51,11 +51,33 @@ function registerSiphon(x, y, z) {
     global.SIPHON_POSITIONS[siphonKey(x, y, z)] = { x: x, y: y, z: z }
 }
 
+// NOTE: the Siphon is registered from the block-break/place events below, but
+// those two events are NOT the whole story: a Siphon can also enter the world
+// through a structure, a /setblock command, or a chunk-load without a player
+// placing it. The rehydrate scan (stepRehydrate) covers those cases, so the
+// placement handler only needs to handle the common case fast.
+//
+// The event's `block` accessor is a BlockContainerJS whose `level` may be the
+// server level - read the position off it defensively, because a missing field
+// here must never stop the Siphon from being registered.
 BlockEvents.placed('kubejs:junk_siphon', event => {
     try {
-        const pos = event.block.pos
-        if (!event.block.level.isOverworld()) {
+        const block = event.block
+        if (block == null) {
             return
+        }
+        const pos = block.pos
+        if (pos == null) {
+            return
+        }
+        // Only the overworld is siphoned. Read the level defensively: if it is
+        // not exposed, register anyway and let the sweep prune a non-overworld
+        // entry on its next pass.
+        try {
+            if (block.level != null && block.level.isOverworld && !block.level.isOverworld()) {
+                return
+            }
+        } catch (e0) {
         }
         registerSiphon(pos.x, pos.y, pos.z)
     } catch (e) {
